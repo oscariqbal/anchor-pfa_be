@@ -187,3 +187,33 @@ export async function getTransaction(req: Request, res: Response) {
     )
   }
 }
+
+// View all transactions
+export async function getAllTransactions(req: Request, res: Response) {
+  try {
+    const response = await transactionService.getAllTransactions(req.user.id)
+
+    return res.status(200).json(
+      successResponse(
+        "Transactions retrieved successfully",
+        response
+      )
+    )
+  } catch (error) {
+    console.error(error);
+
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json(
+        errorResponse(
+          error.message
+        )
+      )
+    }
+
+    return res.status(500).json(
+      errorResponse(
+        "Internal server error"
+      )
+    )
+  }
+}

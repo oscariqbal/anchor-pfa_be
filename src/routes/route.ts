@@ -33,5 +33,6 @@ router.post("/transactions", authMiddleware, transactionController.create)
 router.patch("/transactions/:id", authMiddleware, transactionController.update)
 router.delete("/transactions/:id", authMiddleware, transactionController.remove)
 router.get("/transactions/:id", authMiddleware, transactionController.getTransaction)
+router.get("/transactions", authMiddleware, transactionController.getAllTransactions)
 
 export default router;

@@ -405,3 +405,42 @@ export async function getTransaction(transactionId: number, userId: number) {
 
   return transaction
 }
+
+export async function getAllTransactions(userId: number) {
+  const transactions = await prisma.transaction.findMany({
+    where: {
+      OR: [
+        {
+          sourceWallet: {
+            userId
+          }
+        },
+        {
+          destinationWallet: {
+            userId
+          }
+        },
+      ]
+    },
+    select: {
+      id: true,
+      type: true,
+      amount: true,
+      note: true,
+      sourceWallet: {
+        select: {
+          id: true,
+          name: true,
+        }
+      },
+      destinationWallet: {
+        select: {
+          id: true,
+          name: true,
+        }
+      }
+    },
+  })
+
+  return transactions
+}
