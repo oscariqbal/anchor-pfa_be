@@ -15,8 +15,6 @@ router.get("/test", test);
 // auth
 router.post("/auth/register", authController.register);
 router.post("/auth/login", authController.login);
-// router.patch("/auth/me", me);
-// router.delete("/auth/me", me);
 
 // ======== PROTECTED =======
 // auth
@@ -34,5 +32,6 @@ router.get("/wallets", authMiddleware, walletController.getAllWallet)
 router.post("/transactions", authMiddleware, transactionController.create)
 router.patch("/transactions/:id", authMiddleware, transactionController.update)
 router.delete("/transactions/:id", authMiddleware, transactionController.remove)
+router.get("/transactions/:id", authMiddleware, transactionController.getTransaction)
 
 export default router;

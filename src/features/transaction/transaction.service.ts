@@ -361,3 +361,47 @@ export async function remove(transactionId: number, userId: number) {
     }
   })
 }
+
+export async function getTransaction(transactionId: number, userId: number) {
+  const transaction = await prisma.transaction.findUnique({
+    where: {
+      id: transactionId,
+      OR: [
+        {
+          sourceWallet: {
+            userId
+          }
+        },
+        {
+          destinationWallet: {
+            userId
+          }
+        }
+      ]
+    },
+    select: {
+      id: true,
+      type: true,
+      amount: true,
+      note: true,
+      sourceWallet: {
+        select: {
+          id: true,
+          name: true,
+        }
+      },
+      destinationWallet: {
+        select: {
+          id: true,
+          name: true,
+        }
+      }
+    },
+  });
+
+  if (!transaction) {
+    throw new AppError(404, "Transaction not found");
+  }
+
+  return transaction
+}
