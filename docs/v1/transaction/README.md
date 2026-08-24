@@ -43,7 +43,7 @@ In the end, we want to ensure that transaction can represent user's financial de
 
 - amount is required and must be positive
 - note is required
-- time must not be later than now
+- time cannot be in the future
 
 ### **System Precondition**
 
@@ -92,7 +92,7 @@ In the end, we want to ensure that transaction can represent user's financial de
 
 - If amount was changed, amount is required and must be positive
 - If categoryId was changed, categoryId must provided in category
-- If time was changed, time must not be later than now
+- If time was changed, time cannot be in the future
 
 ### **System Precondition**
 
