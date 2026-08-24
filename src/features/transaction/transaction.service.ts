@@ -1,11 +1,12 @@
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../errors/app-error"
+import { fromZonedTime } from "date-fns-tz";
 import { CreateInput, UpdateInput } from "./transaction.schema";
 import { getWalletBalance } from "../../helpers/get-wallet-balance";
 
 // Create
 export async function create(data: CreateInput, userId: number) {
-  const { type, amount, note, sourceWalletId, destinationWalletId } = data;
+  const { type, amount, note, time, sourceWalletId, destinationWalletId } = data;
 
   if (type === "INCOME") {
 
@@ -27,11 +28,37 @@ export async function create(data: CreateInput, userId: number) {
       throw new AppError(404, "Destination wallet not found")
     }
 
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId
+      },
+      select: {
+        timezone: true
+      }
+    })
+
+    if (!user) {
+      throw new AppError(404, "User not found")
+    }
+    
+    const transactionDate = fromZonedTime(
+      data.time,
+      user.timezone
+    );
+
+    if (transactionDate > new Date()) {
+      throw new AppError(
+        422,
+        "Transaction date cannot be in the future"
+      );
+    }
+
     const newTransaction = await prisma.transaction.create({
       data: {
         type,
         amount,
         note,
+        time,
         sourceWalletId: null,
         destinationWalletId
       }
@@ -65,11 +92,37 @@ export async function create(data: CreateInput, userId: number) {
       throw new AppError(422, "Insufficient wallet balance")
     }
 
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId
+      },
+      select: {
+        timezone: true
+      }
+    })
+
+    if (!user) {
+      throw new AppError(404, "User not found")
+    }
+    
+    const transactionDate = fromZonedTime(
+      data.time,
+      user.timezone
+    );
+
+    if (transactionDate > new Date()) {
+      throw new AppError(
+        422,
+        "Transaction date cannot be in the future"
+      );
+    }
+
     const newTransaction = await prisma.transaction.create({
       data: {
         type,
         amount,
         note,
+        time,
         sourceWalletId,
         destinationWalletId: null
       }
@@ -126,11 +179,37 @@ export async function create(data: CreateInput, userId: number) {
       throw new AppError(422, "Insufficient wallet balance")
     }
 
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId
+      },
+      select: {
+        timezone: true
+      }
+    })
+
+    if (!user) {
+      throw new AppError(404, "User not found")
+    }
+    
+    const transactionDate = fromZonedTime(
+      data.time,
+      user.timezone
+    );
+
+    if (transactionDate > new Date()) {
+      throw new AppError(
+        422,
+        "Transaction date cannot be in the future"
+      );
+    }
+
     const newTransaction = await prisma.transaction.create({
       data: {
         type,
         amount,
         note,
+        time,
         sourceWalletId,
         destinationWalletId
       }
@@ -167,6 +246,7 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
       type: true,
       amount: true,
       note: true,
+      time: true,
       sourceWalletId: true,
       destinationWalletId: true,
     }
@@ -180,11 +260,12 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
     type: data.type ?? oldTransaction.type,
     amount: data.amount ?? oldTransaction.amount,
     note: data.note ?? oldTransaction.note,
+    time: data.time ?? oldTransaction.time,
     sourceWalletId: data.sourceWalletId ?? oldTransaction.sourceWalletId,
     destinationWalletId: data.destinationWalletId ?? oldTransaction.destinationWalletId,
   }
   
-  const { type, amount, note, sourceWalletId, destinationWalletId } = effectiveTransaction
+  const { type, amount, note, time, sourceWalletId, destinationWalletId } = effectiveTransaction
   
   if (type === "INCOME") {
 
@@ -204,6 +285,31 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
 
     if (!destinationWallet) {
       throw new AppError(404, "Destination wallet not found")
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId
+      },
+      select: {
+        timezone: true
+      }
+    })
+
+    if (!user) {
+      throw new AppError(404, "User not found")
+    }
+    
+    const transactionDate = fromZonedTime(
+      time,
+      user.timezone
+    );
+
+    if (transactionDate > new Date()) {
+      throw new AppError(
+        422,
+        "Transaction date cannot be in the future"
+      );
     }
 
     const newTransaction = await prisma.transaction.update({
@@ -245,6 +351,31 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
 
     if (sourceWalletBalance.lessThan(amount)) {
       throw new AppError(422, "Insufficient wallet balance")
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId
+      },
+      select: {
+        timezone: true
+      }
+    })
+
+    if (!user) {
+      throw new AppError(404, "User not found")
+    }
+    
+    const transactionDate = fromZonedTime(
+      time,
+      user.timezone
+    );
+
+    if (transactionDate > new Date()) {
+      throw new AppError(
+        422,
+        "Transaction date cannot be in the future"
+      );
     }
 
     const newTransaction = await prisma.transaction.update({
@@ -309,6 +440,31 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
       
     if (sourceWalletBalance.lessThan(amount)) {
       throw new AppError(422, "Insufficient wallet balance")
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId
+      },
+      select: {
+        timezone: true
+      }
+    })
+
+    if (!user) {
+      throw new AppError(404, "User not found")
+    }
+    
+    const transactionDate = fromZonedTime(
+      time,
+      user.timezone
+    );
+
+    if (transactionDate > new Date()) {
+      throw new AppError(
+        422,
+        "Transaction date cannot be in the future"
+      );
     }
 
     const newTransaction = await prisma.transaction.update({
@@ -362,6 +518,7 @@ export async function remove(transactionId: number, userId: number) {
   })
 }
 
+// View a transaction
 export async function getTransaction(transactionId: number, userId: number) {
   const transaction = await prisma.transaction.findUnique({
     where: {
@@ -384,6 +541,7 @@ export async function getTransaction(transactionId: number, userId: number) {
       type: true,
       amount: true,
       note: true,
+      time: true,
       sourceWallet: {
         select: {
           id: true,
@@ -406,6 +564,7 @@ export async function getTransaction(transactionId: number, userId: number) {
   return transaction
 }
 
+// View all transactions
 export async function getAllTransactions(userId: number) {
   const transactions = await prisma.transaction.findMany({
     where: {
@@ -427,6 +586,7 @@ export async function getAllTransactions(userId: number) {
       type: true,
       amount: true,
       note: true,
+      time: true,
       sourceWallet: {
         select: {
           id: true,

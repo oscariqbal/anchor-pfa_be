@@ -36,6 +36,8 @@ export const createSchema = z.object({
     .trim()
     .min(1, "Transaction note is required")
     .max(255, "Transaction note must be at most 255 characters"),
+  time: z
+    .iso.datetime({local: true}),
   sourceWalletId: z
     .coerce
     .number("Source Wallet Id amount must be a number")

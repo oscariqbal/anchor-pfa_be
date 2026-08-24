@@ -21,6 +21,7 @@ In the end, we want to ensure that transaction can represent user's financial de
 | type | enum | required | Transaction's type (INCOME, EXPENSE, TRANSFER) |
 | amount | number | required | Amount of money |
 | note | string | required | Transaction's note |
+| time | datetime | required | Transaction's time |
 | sourceWalletId | number | optional | Transaction's source wallet |
 | destinationWalletId | number | optional | Transaction's destination wallet |
 
@@ -42,6 +43,7 @@ In the end, we want to ensure that transaction can represent user's financial de
 
 - amount is required and must be positive
 - note is required
+- time must not be later than now
 
 ### **System Precondition**
 
@@ -90,6 +92,7 @@ In the end, we want to ensure that transaction can represent user's financial de
 
 - If amount was changed, amount is required and must be positive
 - If categoryId was changed, categoryId must provided in category
+- If time was changed, time must not be later than now
 
 ### **System Precondition**
 

@@ -30,47 +30,49 @@ enum TransactionType {
 }
 
 model User {
-  id        Int     @id @default(autoincrement())
-  name      String
-  email     String  @unique
-  password  String
+  id                      Int               @id @default(autoincrement())
+  name                    String
+  email                   String            @unique
+  password                String
+  timezone                String            @default("Asia/Jakarta")
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
 
-  wallets    Wallet[]
+  wallets                 Wallet[]
 }
 
 model Wallet {
-  id          Int        @id @default(autoincrement())
-  type        WalletType
-  name        String
-  description String?
+  id                      Int               @id @default(autoincrement())
+  type                    WalletType
+  name                    String
+  description             String?
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
 
-  userId Int
+  userId                  Int
 
-  user                 User          @relation(fields: [userId], references: [id])
-  outgoingTransactions Transaction[] @relation("TransactionSourceWallet")
-  incomingTransactions Transaction[] @relation("TransactionDestinationWallet")
+  user                    User              @relation(fields: [userId], references: [id])
+  outgoingTransactions    Transaction[]     @relation("TransactionSourceWallet")
+  incomingTransactions    Transaction[]     @relation("TransactionDestinationWallet")
 }
 
 model Transaction {
-  id          Int             @id @default(autoincrement())
-  type        TransactionType
-  amount      Decimal         @db.Decimal(15, 2)
-  note        String
+  id                      Int               @id @default(autoincrement())
+  type                    TransactionType
+  amount                  Decimal           @db.Decimal(15, 2)
+  note                    String
+  time                    DateTime          @db.Timestamptz(3)
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
 
-  sourceWalletId         Int?
-  destinationWalletId    Int?
+  sourceWalletId          Int?
+  destinationWalletId     Int?
 
-  sourceWallet         Wallet?               @relation("TransactionSourceWallet", fields: [sourceWalletId], references: [id])
-  destinationWallet    Wallet?               @relation("TransactionDestinationWallet", fields: [destinationWalletId], references: [id])
+  sourceWallet            Wallet?           @relation("TransactionSourceWallet", fields: [sourceWalletId], references: [id])
+  destinationWallet       Wallet?           @relation("TransactionDestinationWallet", fields: [destinationWalletId], references: [id])
 }
 
 // enum Color {

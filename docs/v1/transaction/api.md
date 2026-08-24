@@ -19,8 +19,10 @@
 ```text
 {
     "type": "",
-    "name": "",
-    "description": ""
+    "note": "",
+    "amount": ,
+    "sourceWalletId": ,
+    "destinationWalletId": 
 }
 ```
 
@@ -28,7 +30,7 @@
 
 ```text
 {
-    "description": ""
+    "amount": 
 }
 ```
 
@@ -56,17 +58,45 @@
 
 ```text
 {
-    "message": "",
-    "data": {
-        "id": ,
-        "type": "",
-        "name": "",
-        "description": "",
-        "isArchived": ,
-        "createdAt": "",
-        "updatedAt": "",
-        "userId": 
-    },
+    "message": "Transactions retrieved successfully",
+    "data": [
+        {
+            "id": 2,
+            "type": "EXPENSE",
+            "amount": "",
+            "note": "",
+            "sourceWallet": {
+                "id": ,
+                "name": ""
+            },
+            "destinationWallet": null
+        },
+        {
+            "id": 3,
+            "type": "",
+            "amount": "",
+            "note": "",
+            "sourceWallet": {
+                "id": ,
+                "name": ""
+            },
+            "destinationWallet": {
+                "id": ,
+                "name": ""
+            }
+        },
+        {
+            "id": 4,
+            "type": "",
+            "amount": "",
+            "note": "",
+            "sourceWallet": null,
+            "destinationWallet": {
+                "id": ,
+                "name": ""
+            }
+        },
+    ],
     "errors": null
 }
 ```
