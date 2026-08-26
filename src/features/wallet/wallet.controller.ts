@@ -11,12 +11,7 @@ export async function create(req: Request, res: Response) {
 
   if (!body.success) {
     return res.status(422).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(body.error)
-        }
-      )
+      errorResponse("Request validation failed", {field: mapZodErrors(body.error)})
     )
   }
 
@@ -24,26 +19,19 @@ export async function create(req: Request, res: Response) {
     const response = await walletService.create(body.data, req.user.id);
 
     return res.status(201).json(
-      successResponse(
-        "Wallet created successfully",
-        response
-      )
+      successResponse("Wallet created successfully", response)
     )
   } catch (error) {
     console.error(error);
 
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse("Create wallet failed", error.errors)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }
@@ -55,23 +43,13 @@ export async function update(req: Request, res: Response) {
 
   if (!params.success) {
     return res.status(422).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(params.error)
-        }
-      )
+      errorResponse("Request validation failed", {field: mapZodErrors(params.error)})
     )
   }
 
   if (!body.success) {
     return res.status(422).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(body.error)
-        }
-      )
+      errorResponse("Request validation failed", {field: mapZodErrors(body.error)})
     )
   }
 
@@ -79,26 +57,19 @@ export async function update(req: Request, res: Response) {
     const response = await walletService.update(body.data, params.data.id, req.user.id);
 
     return res.status(200).json(
-      successResponse(
-        "Wallet updated successfully",
-        response
-      )
+      successResponse("Wallet updated successfully", response)
     )
   } catch (error) {
     console.error(error);
 
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse(error.message)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }

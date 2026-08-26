@@ -19,7 +19,9 @@ export async function create(data: CreateInput, userId: number) {
   })
 
   if (!user) {
-    throw new AppError(404, "User not found")
+    throw new AppError(404, {
+      general: ["User not found"]
+    })
   }
     
   const utcTime = fromZonedTime(
@@ -28,13 +30,21 @@ export async function create(data: CreateInput, userId: number) {
   );
 
   if (utcTime > new Date()) {
-    throw new AppError(422, "Transaction time cannot be in the future");
+    throw new AppError(422, {
+      field: {
+        time: ["Transaction time cannot be in the future"]
+      }
+    })
   }
 
   if (type === "INCOME") {
 
     if (destinationWalletId == null) {
-      throw new AppError(422, "Destination wallet is required")
+      throw new AppError(422, {
+        field: {
+          destinationWalletId: ["Destination wallet is required"]
+        }
+      })
     }
 
     const destinationWallet = await prisma.wallet.findFirst({
@@ -48,7 +58,11 @@ export async function create(data: CreateInput, userId: number) {
     })
 
     if (!destinationWallet) {
-      throw new AppError(404, "Destination wallet not found")
+      throw new AppError(404, {
+        field: {
+          destinationWalletId: ["Destination wallet not found"]
+        }
+      })
     }
 
     const newTransaction = await prisma.transaction.create({
@@ -75,7 +89,11 @@ export async function create(data: CreateInput, userId: number) {
   } else if (type === "EXPENSE") {
 
     if (sourceWalletId == null) {
-      throw new AppError(422, "Source wallet is required")
+      throw new AppError(422, {
+        field: {
+          sourceWalletId: ["Source wallet is required"]
+        }
+      })
     }
 
     const sourceWallet = await prisma.wallet.findFirst({
@@ -89,13 +107,19 @@ export async function create(data: CreateInput, userId: number) {
     })
 
     if (!sourceWallet) {
-      throw new AppError(404, "Source wallet not found")
+      throw new AppError(404, {
+        field: {
+          sourceWalletId: ["Source wallet not found"]
+        }
+      })
     }
 
     const sourceWalletBalance = await getWalletBalance(sourceWalletId)
 
     if (sourceWalletBalance.lessThan(amount)) {
-      throw new AppError(422, "Insufficient wallet balance")
+      throw new AppError(422, {
+        general: ["Insufficient wallet balance"]
+      })
     }
 
     const newTransaction = await prisma.transaction.create({
@@ -122,15 +146,28 @@ export async function create(data: CreateInput, userId: number) {
   } else if (type === "TRANSFER") {
 
     if (sourceWalletId == null) {
-      throw new AppError(422, "Source wallet is required")
+      throw new AppError(422, {
+        field: {
+          sourceWalletId: ["Source wallet is required"]
+        }
+      })
     }
 
     if (destinationWalletId == null) {
-      throw new AppError(422, "Destination wallet is required")
+      throw new AppError(422, {
+        field: {
+          destinationWalletId: ["Destination wallet is required"]
+        }
+      })
     }
 
     if (sourceWalletId === destinationWalletId) {
-      throw new AppError(409, "Source wallet and destination wallet cannot be the same")
+      throw new AppError(409, {
+        field: {
+          sourceWalletId: ["Source wallet and destination wallet cannot be the same"],
+          destinationWalletId: ["Source wallet and destination wallet cannot be the same"]
+        }
+      })
     }
 
     const [sourceWallet, destinationWallet] = await Promise.all([
@@ -155,17 +192,27 @@ export async function create(data: CreateInput, userId: number) {
     ])
 
     if (!sourceWallet) {
-      throw new AppError(404, "Source wallet not found")
+      throw new AppError(404, {
+        field: {
+          sourceWalletId: ["Source wallet not found"]
+        }
+      })
     }
 
     if (!destinationWallet) {
-      throw new AppError(404, "Destination wallet not found")
+      throw new AppError(404, {
+        field: {
+          destinationWalletId: ["Destination wallet not found"]
+        }
+      })
     }
 
     const sourceWalletBalance = await getWalletBalance(sourceWalletId)
       
     if (sourceWalletBalance.lessThan(amount)) {
-      throw new AppError(422, "Insufficient wallet balance")
+      throw new AppError(422, {
+        general: ["Insufficient wallet balance"]
+      })
     }
 
     const newTransaction = await prisma.transaction.create({
@@ -194,7 +241,9 @@ export async function create(data: CreateInput, userId: number) {
 // Update
 export async function update(data: UpdateInput, transactionId: number, userId: number) {
   if (Object.keys(data).length === 0) {
-    throw new AppError(422, "At least one field is required")
+    throw new AppError(422, {
+      general: ["At least one field is required"]
+    })
   }
 
   const oldTransaction = await prisma.transaction.findFirst({
@@ -225,7 +274,9 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
   })
 
   if (!oldTransaction) {
-    throw new AppError(404, "Transaction not found")
+    throw new AppError(404, {
+      general: ["Transaction not found"]
+    })
   }
 
   const user = await prisma.user.findUnique({
@@ -238,7 +289,9 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
   })
 
   if (!user) {
-    throw new AppError(404, "User not found")
+    throw new AppError(404, {
+      general: ["User not found"]
+    })
   }
   
   let utcTime: Date | undefined
@@ -250,7 +303,11 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
     );
 
     if (utcTime > new Date()) {
-      throw new AppError(422, "Transaction time cannot be in the future");
+      throw new AppError(422, {
+        field: {
+          time: ["Transaction time cannot be in the future"]
+        }
+      })
     }
   }
 
@@ -266,7 +323,11 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
   if (type === "INCOME") {
 
     if (destinationWalletId == null) {
-      throw new AppError(422, "Destination wallet is required")
+      throw new AppError(422, {
+        field: {
+          destinationWalletId: ["Destination wallet is required"]
+        }
+      })
     }
 
     const destinationWallet = await prisma.wallet.findFirst({
@@ -280,7 +341,11 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
     })
 
     if (!destinationWallet) {
-      throw new AppError(404, "Destination wallet not found")
+      throw new AppError(404, {
+        field: {
+          destinationWalletId: ["Destination wallet not found"]
+        }
+      })
     }
 
     const newTransaction = await prisma.transaction.update({
@@ -310,7 +375,11 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
   } else if (type === "EXPENSE") {
 
     if (sourceWalletId == null) {
-      throw new AppError(422, "Source wallet is required")
+      throw new AppError(422, {
+        field: {
+          sourceWalletId: ["Source wallet is required"]
+        }
+      })
     }
 
     const sourceWallet = await prisma.wallet.findFirst({
@@ -324,13 +393,19 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
     })
 
     if (!sourceWallet) {
-      throw new AppError(404, "Source wallet not found")
+      throw new AppError(404, {
+        field: {
+          sourceWalletId: ["Source wallet not found"]
+        }
+      })
     }
 
     const sourceWalletBalance = await getWalletBalance(sourceWalletId, transactionId)
 
     if (sourceWalletBalance.lessThan(amount)) {
-      throw new AppError(422, "Insufficient wallet balance")
+      throw new AppError(422, {
+        general: ["Insufficient wallet balance"]
+      })
     }
 
     const newTransaction = await prisma.transaction.update({
@@ -360,15 +435,28 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
   } else if (type === "TRANSFER") {
 
     if (sourceWalletId == null) {
-      throw new AppError(422, "Source wallet is required")
+      throw new AppError(422, {
+        field: {
+          sourceWalletId: ["Source wallet is required"]
+        }
+      })
     }
 
     if (destinationWalletId == null) {
-      throw new AppError(422, "Destination wallet is required")
+      throw new AppError(422, {
+        field: {
+          destinationWalletId: ["Destination wallet is required"]
+        }
+      })
     }
 
     if (sourceWalletId === destinationWalletId) {
-      throw new AppError(409, "Source wallet and destination wallet cannot be the same")
+      throw new AppError(409, {
+        field: {
+          sourceWalletId: ["Source wallet and destination wallet cannot be the same"],
+          destinationWalletId: ["Source wallet and destination wallet cannot be the same"]
+        }
+      })
     }
 
     const [sourceWallet, destinationWallet] = await Promise.all([
@@ -393,17 +481,27 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
     ])
 
     if (!sourceWallet) {
-      throw new AppError(404, "Source wallet not found")
+      throw new AppError(404, {
+        field: {
+          sourceWallet: ["Source wallet not found"]
+        }
+      })
     }
 
     if (!destinationWallet) {
-      throw new AppError(404, "Destination wallet not found")
+      throw new AppError(404, {
+        field: {
+          destinationWalletId: ["Destination wallet not found"]
+        }
+      })
     }
 
     const sourceWalletBalance = await getWalletBalance(sourceWalletId, transactionId)
       
     if (sourceWalletBalance.lessThan(amount)) {
-      throw new AppError(422, "Insufficient wallet balance")
+      throw new AppError(422, {
+        general: ["Insufficient wallet balance"]
+      })
     }
 
     const newTransaction = await prisma.transaction.update({
@@ -456,7 +554,9 @@ export async function remove(transactionId: number, userId: number) {
   })
 
   if (!transaction) {
-    throw new AppError(404, "Transaction not found")
+    throw new AppError(404, {
+      general: ["Transaction not found"]
+    })
   }
 
   await prisma.transaction.delete({
@@ -506,7 +606,9 @@ export async function getTransaction(transactionId: number, userId: number) {
   });
 
   if (!transaction) {
-    throw new AppError(404, "Transaction not found");
+    throw new AppError(404, {
+      general: ["Transaction not found"]
+    });
   }
 
   const user = await prisma.user.findUnique({
@@ -519,7 +621,9 @@ export async function getTransaction(transactionId: number, userId: number) {
   })
 
   if (!user) {
-    throw new AppError(404, "User not found")
+    throw new AppError(404, {
+      general: ["User not found"]
+    })
   }
 
   const localTime = toZonedTime(
@@ -581,7 +685,9 @@ export async function getAllTransactions(userId: number) {
   })
 
   if (!user) {
-    throw new AppError(404, "User not found")
+    throw new AppError(404, {
+      general: ["User not found"]
+    })
   }
 
   const localTransactions = transactions.map((transaction) => ({

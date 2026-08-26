@@ -21,7 +21,9 @@ export async function create(data: CreateInput, userId: number) {
 // Update
 export async function update(data: UpdateInput, walletId: number, userId: number) {
   if (Object.keys(data).length === 0) {
-    throw new AppError(422, "At least one field is required")
+    throw new AppError(422, {
+      general: ["At least one field is required"]
+    })
   }
 
   const oldWallet = await prisma.wallet.findFirst({
@@ -35,7 +37,11 @@ export async function update(data: UpdateInput, walletId: number, userId: number
   })
 
   if (!oldWallet) {
-    throw new AppError(404, "Wallet not found");
+    throw new AppError(404, {
+      field: {
+        wallet: ["Wallet not found"]
+      }
+    });
   }
 
   const newWallet = await prisma.wallet.update({
@@ -61,7 +67,9 @@ export async function remove(walletId: number, userId: number) {
   })
 
   if (!wallet) {
-    throw new AppError(404, "Wallet not found")
+    throw new AppError(404, {
+      general: ["Wallet not found"]
+    })
   }
 
   await prisma.wallet.delete({
@@ -87,7 +95,9 @@ export async function getWallet(walletId: number, userId: number) {
   });
 
   if (!wallet) {
-    throw new AppError(404, "Wallet not found");
+    throw new AppError(404, {
+      general: ["Wallet not found"]
+    });
   }
 
   return wallet
