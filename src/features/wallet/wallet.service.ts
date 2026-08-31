@@ -1,6 +1,7 @@
-import { AppError } from "../../errors/app-error"
 import { prisma } from "../../lib/prisma";
+import { AppError } from "../../errors/app-error"
 import { CreateInput, UpdateInput } from "./wallet.schema";
+import { getWalletBalance } from "../../helpers/get-wallet-balance";
 
 // Create
 export async function create(data: CreateInput, userId: number) {
@@ -50,7 +51,7 @@ export async function update(data: UpdateInput, walletId: number, userId: number
     },
     data
   });
-    
+
   return newWallet
 }
 
@@ -100,11 +101,13 @@ export async function getWallet(walletId: number, userId: number) {
     });
   }
 
-  return wallet
+  const balance = await getWalletBalance(walletId)
+
+  return {...wallet, balance}
 }
 
-// View all wallets
-export async function getAllWallet(userId: number) {
+// View wallets
+export async function getWallets(userId: number) {
   const wallets = await prisma.wallet.findMany({
     where: {
       userId,
@@ -117,5 +120,13 @@ export async function getAllWallet(userId: number) {
     }
   })
 
-  return wallets
+  const walletBalance = await Promise.all(
+    wallets.map(async (wallet) => {
+      const balance = await getWalletBalance(wallet.id)
+
+      return {...wallet, balance}
+    })
+  )
+
+  return walletBalance
 }

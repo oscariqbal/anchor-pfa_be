@@ -629,7 +629,7 @@ export async function getTransaction(transactionId: number, userId: number) {
   const localTime = toZonedTime(
     transaction.time,
     user.timezone
-  );
+  )
 
   return {
     ...transaction,
@@ -637,8 +637,8 @@ export async function getTransaction(transactionId: number, userId: number) {
   }
 }
 
-// View all transactions
-export async function getAllTransactions(userId: number) {
+// View transactions
+export async function getTransactions(userId: number) {
   const transactions = await prisma.transaction.findMany({
     where: {
       OR: [

@@ -15,7 +15,9 @@ export async function register(data: RegisterInput) {
   });
 
   if (existingUser) {
-    throw new AppError(409, "Email already exists");
+    throw new AppError(409, {
+      general: ["Email already exists"]
+    });
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
@@ -40,13 +42,17 @@ export async function login(data: LoginInput) {
   });
 
   if (!user) {
-    throw new AppError(401, "Invalid credentials");
+    throw new AppError(401, {
+      general: ["Invalid credentials"]
+    });
   }
 
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
-    throw new AppError(401, "Invalid credentials");
+    throw new AppError(401, {
+      general: ["Invalid credentials"]
+    });
   }
     
   const token = jwt.sign(

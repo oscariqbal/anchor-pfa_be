@@ -12,17 +12,18 @@
 | GET | `/transactions/:id` | View a transaction
 | GET | `/transactions` | View all transactions |
 
-## 1. Request
+## 1. Expected Request
 
 ### Create
 
 ```text
 {
-    "type": "",
-    "note": "",
-    "amount": ,
-    "sourceWalletId": ,
-    "destinationWalletId": 
+  "type": "",
+  "note": "",
+  "amount": ,
+  "time": 2026-08-26T20:07,
+  "sourceWalletId": ,
+  "destinationWalletId": 
 }
 ```
 
@@ -30,26 +31,26 @@
 
 ```text
 {
-    "amount": 
+  "": 
 }
 ```
 
 ### Delete
 
 ```text
-
+{}
 ```
 
 ### View a transaction
 
 ```text
-
+{}
 ```
 
 ### View all transactions
 
 ```text
-
+{}
 ```
 
 ## 2. Response
@@ -58,46 +59,46 @@
 
 ```text
 {
-    "message": "Transactions retrieved successfully",
-    "data": [
-        {
-            "id": 2,
-            "type": "EXPENSE",
-            "amount": "",
-            "note": "",
-            "sourceWallet": {
-                "id": ,
-                "name": ""
-            },
-            "destinationWallet": null
-        },
-        {
-            "id": 3,
-            "type": "",
-            "amount": "",
-            "note": "",
-            "sourceWallet": {
-                "id": ,
-                "name": ""
-            },
-            "destinationWallet": {
-                "id": ,
-                "name": ""
-            }
-        },
-        {
-            "id": 4,
-            "type": "",
-            "amount": "",
-            "note": "",
-            "sourceWallet": null,
-            "destinationWallet": {
-                "id": ,
-                "name": ""
-            }
-        },
-    ],
-    "errors": null
+  "message": "xxx success",
+  "data": [
+    {
+      "id": ,
+      "type": "EXPENSE",
+      "amount": "",
+      "note": "",
+      "sourceWallet": {
+          "id": ,
+          "name": ""
+      },
+      "destinationWallet": null
+    },
+    {
+      "id": ,
+      "type": "TRANSFER",
+      "amount": "",
+      "note": "",
+      "sourceWallet": {
+          "id": ,
+          "name": ""
+      },
+      "destinationWallet": {
+          "id": ,
+          "name": ""
+      }
+    },
+    {
+      "id": ,
+      "type": "INCOME",
+      "amount": "",
+      "note": "",
+      "sourceWallet": null,
+      "destinationWallet": {
+          "id": ,
+          "name": ""
+      }
+    },
+  ],
+  "errors": null
 }
 ```
 
@@ -105,15 +106,14 @@
 
 ```text
 {
-    "message": "Request validation failed",
-    "data": null,
-    "errors": {
-        "field": {
-            "description": [
-                "Wallet description must be a string"
-            ]
-        }
+  "message": "Request validation failed",
+  "data": null,
+  "errors": {
+    "field": {
+      "": ["", "", ],
+      "": ["", "", ],
     }
+  }
 }
 ```
 
@@ -121,9 +121,15 @@
 
 ```text
 {
-    "message": "Wallet not found",
-    "data": null,
-    "errors": null
+  "message": "xxx failed",
+  "data": null,
+  "errors": {
+    "field"?: {
+      "": ["", "", ],
+      "": ["", "", ],
+    },
+    "general"?: ["", "", ]
+  }
 }
 ```
 
@@ -131,8 +137,8 @@
 
 ```text
 {
-    "message": "Internal server error",
-    "data": null,
-    "errors": null
+  "message": "Internal server error",
+  "data": null,
+  "errors": null
 }
 ```

@@ -68,10 +68,11 @@
 
 ### **System Precondition**
 
-- none
+- User must be active
 
 ### **System Process**
 
+- Identificate user
 - Clear cookie
 - Logging out
 

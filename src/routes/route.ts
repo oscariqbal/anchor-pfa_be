@@ -26,13 +26,13 @@ router.post("/wallets", authMiddleware, walletController.create)
 router.patch("/wallets/:id", authMiddleware, walletController.update)
 router.delete("/wallets/:id", authMiddleware, walletController.remove)
 router.get("/wallets/:id", authMiddleware, walletController.getWallet)
-router.get("/wallets", authMiddleware, walletController.getAllWallet)
+router.get("/wallets", authMiddleware, walletController.getWallets)
 
 // transaction
 router.post("/transactions", authMiddleware, transactionController.create)
 router.patch("/transactions/:id", authMiddleware, transactionController.update)
 router.delete("/transactions/:id", authMiddleware, transactionController.remove)
 router.get("/transactions/:id", authMiddleware, transactionController.getTransaction)
-router.get("/transactions", authMiddleware, transactionController.getAllTransactions)
+router.get("/transactions", authMiddleware, transactionController.getTransactions)
 
 export default router;

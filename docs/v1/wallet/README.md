@@ -6,13 +6,13 @@ Decisions made:
 1. About fields  
     - none
 
-2. About edit and delete  
-    - Edit and/or delete wallet are allowed because we want to give as much flexibility as we can while respecting user's decision.
-    - Edit and/or delete decision are all on user's hand. User must be aware of the consequences before committing to edit and/or delete the wallet. Surely we will warn and explain all the consequences.
-    - Edit wallet may affect: Transaction (Will also change transaction money location)
+2. About update and delete  
+    - Update and/or delete wallet are allowed because we want to give as much flexibility as we can while respecting user's decision.
+    - Update and/or delete decision are all on user's hand. User must be aware of the consequences before committing to update and/or delete the wallet. Surely we will warn and explain all the consequences.
+    - Update wallet may affect: Transaction (Will also change transaction money location)
     - Delete wallet may affect: Transaction (Will also delete transaction related)
     - There will be kind of hard confirmation on wallet deletion: "This wallet contains 2.708 transaction. Destroying this wallet will permanently remove all related data. Are you sure? Type DESTROY to confirm"
-    - On the other hand, we will provide 'archive' action to hide and block wallet from being used again, while maintaining the transaction related.
+    - On the other hand, we will soon provide 'archive' action to hide and block wallet from being used again, while maintaining the transaction related.
 
 ## 1. Create wallet
 
@@ -21,13 +21,13 @@ Decisions made:
 | Field | Type | Properties | Description |
 |-------|------|------------|-------------|
 | userId | number | required | Wallet's ownership |
-| type | enum | required | Wallet's type (CASH, BANK, E_MONEY) |
+| type | enum | required | Wallet's type |
 | name | string | required | Wallet's name |
 | description | string | optional | Wallet's description |
 
 ### **Business Rule**  
 
-- userId automatically collect from user session
+- none
 
 ### **System Precondition**
 
@@ -36,26 +36,28 @@ Decisions made:
 ### **System Process**
 
 - Identificate user
-- Validate wallet data
+- Validate data
 - Create new wallet data
 
 ### **System Postcondition**
 
 - Wallet created
 
-## 2. Edit wallet
+## 2. Update wallet
 
 ### **Input Spesification**
 
 | Field | Type | Properties | Description |
 |-------|------|------------|-------------|
 | walletId | number | required | Wallet's id |
-| type | enum | optional | Wallet's type (CASH, BANK, E_MONEY) |
+| userId | number | required | Wallets's ownership |
+| type | enum | optional | Wallet's type |
 | name | string | optional | Wallet's name |
 | description | string | optional | Wallet's description |
 
 ### **Business Rule**  
 
+- Wallet update will affect related transactions
 - If type was changed, type is required
 - If name was changed, name is required
 
@@ -67,11 +69,9 @@ Decisions made:
 ### **System Process**
 
 - Identificate user
-- Get wallet data
-- Send wallet data
-- (user input new data and confirm update)
-- Validate changed wallet data
-- Save wallet data
+- Validate data
+- Find old wallet data
+- Update wallet data
 - Send new wallet data
 
 ### **System Postcondition**
@@ -85,10 +85,11 @@ Decisions made:
 | Field | Type | Properties | Description |
 |-------|------|------------|-------------|
 | walletId | number | required | Wallet's id |
+| userId | number | required | Wallets's ownership |
 
 ### **Business Rule**  
 
-- Delete on wallet will also delete the related transaction
+- Wallet deletion will also delete the related transactions
 
 ### **System Precondition**
 
@@ -98,8 +99,8 @@ Decisions made:
 ### **System Process**
 
 - Identificate user
-- Get wallet data
-- (user confirm deletion)
+- Validate data
+- Find wallet data
 - If the wallet have transaction, delete them first
 - Delete wallet data
 
@@ -108,13 +109,14 @@ Decisions made:
 - Wallet deleted
 - If the wallet have transaction, related transaction deleted
 
-## 4. View wallet detail
+## 4. View wallet
 
 ### **Input Spesification**
 
 | Field | Type | Properties | Description |
 |-------|------|------------|-------------|
 | walletId | number | required | Wallet's id |
+| userId | number | required | Wallets's ownership |
 
 ### **Business Rule**  
 
@@ -128,20 +130,24 @@ Decisions made:
 ### **System Process**
 
 - Identificate user
-- Get all data from one wallet
-- Send wallet data
+- Validate data
+- Find wallet data
+- Get data from one wallet
+- Count wallet balance
+- Send wallet data along with wallet balance
 
 ### **System Postcondition**
 
-- Wallet detailed data displayed
+- Wallet data sent
 
-## 5. View all wallets
+## 5. View wallets
 
 ### **Input Spesification**
 
 | Field | Type | Properties | Description |
 |-------|------|------------|-------------|
 | walletId | number | required | Wallet's id |
+| userId | number | required | Wallets's ownership |
 
 ### **Business Rule**  
 
@@ -155,9 +161,10 @@ Decisions made:
 ### **System Process**
 
 - Identificate user
-- Get wallet data gradually
-- Send wallet data
+- Get data from wallets
+- Count wallets balance
+- Send wallet datas along with their balances
 
 ### **System Postcondition**
 
-- Wallet data list displayed
+- Wallet datas sent

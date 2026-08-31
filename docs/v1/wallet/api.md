@@ -12,15 +12,15 @@
 | GET | `/wallets/:id` | View a wallet
 | GET | `/wallets` | View all wallets |
 
-## 1. Request
+## 1. Expected Request
 
 ### Create
 
 ```text
 {
-    "type": "",
-    "name": "",
-    "description": ""
+  "type": "",
+  "name": "",
+  "description": ""
 }
 ```
 
@@ -28,26 +28,26 @@
 
 ```text
 {
-    "description": ""
+  "": ""
 }
 ```
 
 ### Delete
 
 ```text
-
+{}
 ```
 
 ### View a wallet
 
 ```text
-
+{}
 ```
 
 ### View all wallets
 
 ```text
-
+{}
 ```
 
 ## 2. Response
@@ -56,18 +56,15 @@
 
 ```text
 {
-    "message": "",
-    "data": {
-        "id": ,
-        "type": "",
-        "name": "",
-        "description": "",
-        "isArchived": ,
-        "createdAt": "",
-        "updatedAt": "",
-        "userId": 
-    },
-    "errors": null
+  "message": "xxx success",
+  "data": {
+    "id": ,
+    "type": "",
+    "name": "",
+    "description": "",
+    "balance": ""
+  },
+  "errors": null
 }
 ```
 
@@ -75,15 +72,14 @@
 
 ```text
 {
-    "message": "Request validation failed",
-    "data": null,
-    "errors": {
-        "field": {
-            "description": [
-                "Wallet description must be a string"
-            ]
-        }
+  "message": "Request validation failed",
+  "data": null,
+  "errors": {
+    "field": {
+      "": ["", "", ],
+      "": ["", "", ],
     }
+  }
 }
 ```
 
@@ -91,9 +87,15 @@
 
 ```text
 {
-    "message": "Wallet not found",
-    "data": null,
-    "errors": null
+  "message": "xxx failed",
+  "data": null,
+  "errors": {
+    "field"?: {
+      "": ["", "", ],
+      "": ["", "", ],
+    },
+    "general"?: ["", "", ]
+  }
 }
 ```
 
@@ -101,8 +103,8 @@
 
 ```text
 {
-    "message": "Internal server error",
-    "data": null,
-    "errors": null
+  "message": "Internal server error",
+  "data": null,
+  "errors": null
 }
 ```

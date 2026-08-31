@@ -9,15 +9,15 @@
 | POST | `/auth/logout` | Logout |
 | GET | `/auth/me` | View account |
 
-## 1. Request
+## 1. Expected Request
 
 ### Register
 
 ```text
 {
-    "name": "",
-    "email": "",
-    "password": ""
+  "name": "",
+  "email": "",
+  "password": ""
 }
 ```
 
@@ -25,25 +25,21 @@
 
 ```text
 {
-    "email": "",
-    "password": ""
+  "email": "",
+  "password": ""
 }
 ```
 
 ### Logout
 
 ```text
-{
-
-}
+{}
 ```
 
 ### View account
 
 ```text
-{
-  
-}
+{}
 ```
 
 ## 2. Response
@@ -52,13 +48,13 @@
 
 ```text
 {
-    "message": "View account success",
-    "data": {
-      "id": ,
-      "name": "",
-      "email": ""
-    },
-    "errors": null,
+  "message": "xxx success",
+  "data": {
+    "id": ,
+    "name": "",
+    "email": ""
+  },
+  "errors": null,
 }
 ```
 
@@ -66,15 +62,14 @@
 
 ```text
 {
-    "message": "Request validation failed",
-    "data": null,
-    "errors": {
-        "field": {
-            "email": [
-                "Invalid email address",
-            ]
-        }
+  "message": "Request validation failed",
+  "data": null,
+  "errors": {
+    "field": {
+      "": ["", "", ],
+      "": ["", "", ],
     }
+  }
 }
 ```
 
@@ -82,9 +77,15 @@
 
 ```text
 {
-    "message": "Email already exist",
-    "data": null,
-    "errors": null
+  "message": "xxx failed",
+  "data": null,
+  "errors": {
+    "field"?: {
+      "": ["", "", ],
+      "": ["", "", ],
+    },
+    "general"?: ["", "", ]
+  }
 }
 ```
 
@@ -92,8 +93,8 @@
 
 ```text
 {
-    "message": "Internal server error",
-    "data": null,
-    "errors": null
+  "message": "Internal server error",
+  "data": null,
+  "errors": null
 }
 ```

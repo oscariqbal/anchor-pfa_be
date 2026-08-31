@@ -11,12 +11,7 @@ export async function register(req: Request, res: Response) {
 
   if (!body.success) {
     return res.status(400).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(body.error)
-        }
-      )
+      errorResponse("Request validation failed", {field: mapZodErrors(body.error)})
     );
   }
 
@@ -24,25 +19,17 @@ export async function register(req: Request, res: Response) {
     await authService.register(body.data);
 
     return res.status(201).json(
-      successResponse(
-        "Account registered successfully",
-      )
+      successResponse("Register success",)
     )
   } catch (error) {
-    console.error(error);
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse("Register account failed", error.errors)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }
@@ -53,11 +40,7 @@ export async function login(req: Request, res: Response) {
 
   if (!body.success) {
     return res.status(400).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(body.error)
-        }
+      errorResponse("Request validation failed", {field: mapZodErrors(body.error)}
       )
     )
   }
@@ -72,38 +55,34 @@ export async function login(req: Request, res: Response) {
     });
 
     return res.status(200).json(
-      successResponse(
-        "Account signed in successfully",
-      )
+      successResponse("Login success")
     )
   } catch (error) {
-    console.error(error);
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse("Login failed", error.errors)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }
 
 // Logout
 export async function logout(req: Request, res: Response) {
-  res.clearCookie("token");
+  try {
+    res.clearCookie("token");
 
-  return res.status(200).json(
-    successResponse(
-      "Account signed out successfully",
+    return res.status(200).json(
+      successResponse("Logout success",)
     )
-  )
+  } catch (error) {
+    return res.status(500).json(
+      errorResponse("Internal server error")
+    )
+  }
 }
 
 // View account
@@ -112,18 +91,11 @@ export async function getCurrentUser(req: Request, res: Response) {
     const response = await authService.getCurrentUser(req.user.id);
 
     return res.status(200).json(
-      successResponse(
-        "Account retrieved successfully",
-        response
-      )
+      successResponse("Get account success", response)
     )
   } catch (error) {
-    console.error(error);
-
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }

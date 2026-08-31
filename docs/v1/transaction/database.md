@@ -12,5 +12,6 @@
 | type | enum | no | - | - | transaction type |
 | amount | number | no | - | - | transaction amount |
 | note | string | no | - | - | transaction note |
+| time | string | no | - | - | transaction time |
 | createdAt | dateTime | no | now() | - | creation date |
 | updatedAt | dateTime | no | now() | - | last update |

@@ -19,11 +19,9 @@ export async function create(req: Request, res: Response) {
     const response = await walletService.create(body.data, req.user.id);
 
     return res.status(201).json(
-      successResponse("Wallet created successfully", response)
+      successResponse("Create wallet success", response)
     )
   } catch (error) {
-    console.error(error);
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
         errorResponse("Create wallet failed", error.errors)
@@ -57,14 +55,12 @@ export async function update(req: Request, res: Response) {
     const response = await walletService.update(body.data, params.data.id, req.user.id);
 
     return res.status(200).json(
-      successResponse("Wallet updated successfully", response)
+      successResponse("Update wallet success", response)
     )
   } catch (error) {
-    console.error(error);
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(error.message)
+        errorResponse("Update wallet failed", error.errors)
       )
     }
 
@@ -80,12 +76,7 @@ export async function remove(req: Request, res: Response) {
 
   if (!params.success) {
     return res.status(422).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(params.error)
-        }
-      )
+      errorResponse("Request validation failed", {field: mapZodErrors(params.error)})
     )
   }
 
@@ -93,25 +84,17 @@ export async function remove(req: Request, res: Response) {
     await walletService.remove(params.data.id, req.user.id)
 
     return res.status(200).json(
-      successResponse(
-        "Wallet destroyed successfully",
-      )
+      successResponse("Delete wallet success")
     )
   } catch (error) {
-    console.error(error);
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse("Delete wallet failed", error.errors)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }
@@ -122,12 +105,7 @@ export async function getWallet(req: Request, res: Response) {
 
   if (!params.success) {
     return res.status(422).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(params.error)
-        }
-      )
+      errorResponse("Request validation failed", {field: mapZodErrors(params.error)})
     )
   }
 
@@ -135,56 +113,38 @@ export async function getWallet(req: Request, res: Response) {
     const response = await walletService.getWallet(params.data.id, req.user.id);
 
     return res.status(200).json(
-      successResponse(
-        "Wallet retrieved successfully",
-        response
-      )
+      successResponse("Get wallet data success", response)
     )
   } catch (error) {
-    console.error(error);
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse("Get wallet data failed", error.errors)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }
 
-// View all wallets
-export async function getAllWallet(req: Request, res: Response) {
+// View wallets
+export async function getWallets(req: Request, res: Response) {
   try {
-    const response = await walletService.getAllWallet(req.user.id)
+    const response = await walletService.getWallets(req.user.id)
 
     return res.status(200).json(
-      successResponse(
-        "Wallets retrieved successfully",
-        response
-      )
+      successResponse("Get wallets data success", response)
     )
   } catch (error) {
-    console.error(error);
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse("Get wallets data failed", error.errors)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }

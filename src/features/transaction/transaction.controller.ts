@@ -11,12 +11,7 @@ export async function create(req: Request, res: Response) {
 
   if (!body.success) {
     return res.status(400).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(body.error)
-        }
-      )
+      errorResponse("Request validation failed", {field: mapZodErrors(body.error)})
     )
   }
 
@@ -24,26 +19,17 @@ export async function create(req: Request, res: Response) {
     const response = await transactionService.create(body.data, req.user.id);
 
     return res.status(201).json(
-      successResponse(
-        "Transaction created successfully",
-        response
-      )
+      successResponse("Create transaction success", response)
     )
   } catch (error) {
-    console.error(error);
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse("Create transaction failed", error.errors)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }
@@ -55,23 +41,13 @@ export async function update(req: Request, res: Response) {
 
   if (!params.success) {
     return res.status(422).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(params.error)
-        }
-      )
+      errorResponse("Request validation failed", {field: mapZodErrors(params.error)})
     )
   }
 
   if (!body.success) {
     return res.status(422).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(body.error)
-        }
-      )
+      errorResponse("Request validation failed", {field: mapZodErrors(body.error)})
     )
   }
 
@@ -79,26 +55,17 @@ export async function update(req: Request, res: Response) {
     const response = await transactionService.update(body.data, params.data.id, req.user.id);
 
     return res.status(200).json(
-      successResponse(
-        "Transaction updated successfully",
-        response
-      )
+      successResponse("Update transaction success", response)
     )
   } catch (error) {
-    console.error(error);6
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse("Update transaction failed", error.errors)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }
@@ -109,12 +76,7 @@ export async function remove(req: Request, res: Response) {
 
   if (!params.success) {
     return res.status(422).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(params.error)
-        }
-      )
+      errorResponse("Request validation failed", {field: mapZodErrors(params.error)})
     )
   }
 
@@ -122,25 +84,17 @@ export async function remove(req: Request, res: Response) {
     await transactionService.remove(params.data.id, req.user.id)
 
     return res.status(200).json(
-      successResponse(
-        "Transaction destroyed successfully",
-      )
+      successResponse("Transaction destroyed successfully")
     )
   } catch (error) {
-    console.error(error);
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse("Delete transaction failed", error.errors)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }
@@ -151,12 +105,7 @@ export async function getTransaction(req: Request, res: Response) {
 
   if (!params.success) {
     return res.status(422).json(
-      errorResponse(
-        "Request validation failed",
-        {
-          field: mapZodErrors(params.error)
-        }
-      )
+      errorResponse("Request validation failed", {field: mapZodErrors(params.error)})
     )
   }
 
@@ -164,56 +113,38 @@ export async function getTransaction(req: Request, res: Response) {
     const response = await transactionService.getTransaction(params.data.id, req.user.id);
 
     return res.status(200).json(
-      successResponse(
-        "Transaction retrieved successfully",
-        response
-      )
+      successResponse("Transaction retrieved successfully", response)
     )
   } catch (error) {
-    console.error(error);
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse("Get transaction data failed", error.errors)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }
 
-// View all transactions
-export async function getAllTransactions(req: Request, res: Response) {
+// View transactions
+export async function getTransactions(req: Request, res: Response) {
   try {
-    const response = await transactionService.getAllTransactions(req.user.id)
+    const response = await transactionService.getTransactions(req.user.id)
 
     return res.status(200).json(
-      successResponse(
-        "Transactions retrieved successfully",
-        response
-      )
+      successResponse("Transactions retrieved successfully", response)
     )
   } catch (error) {
-    console.error(error);
-
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse(
-          error.message
-        )
+        errorResponse("Get transactions data failed", error.errors)
       )
     }
 
     return res.status(500).json(
-      errorResponse(
-        "Internal server error"
-      )
+      errorResponse("Internal server error")
     )
   }
 }
