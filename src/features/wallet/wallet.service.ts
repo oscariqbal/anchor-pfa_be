@@ -1,10 +1,10 @@
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../errors/app-error"
-import { CreateInput, UpdateInput } from "./wallet.schema";
+import { CreateType, UpdateType } from "./wallet.schema";
 import { getWalletBalance } from "../../helpers/get-wallet-balance";
 
 // Create
-export async function create(data: CreateInput, userId: number) {
+export async function create(data: CreateType, userId: number) {
   const { type, name, description } = data;
 
   const newWallet = await prisma.wallet.create({
@@ -20,7 +20,7 @@ export async function create(data: CreateInput, userId: number) {
 }
 
 // Update
-export async function update(data: UpdateInput, walletId: number, userId: number) {
+export async function update(data: UpdateType, walletId: number, userId: number) {
   if (Object.keys(data).length === 0) {
     throw new AppError(422, {
       general: ["At least one field is required"]

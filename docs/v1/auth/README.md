@@ -80,7 +80,7 @@
 
 - Logged out
 
-## 4. View account
+## 4. Get account
 
 ### **Input Spesification**
 

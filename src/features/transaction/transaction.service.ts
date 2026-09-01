@@ -2,11 +2,13 @@ import { prisma } from "../../lib/prisma";
 import { AppError } from "../../errors/app-error"
 import { fromZonedTime, toZonedTime } from "date-fns-tz";
 import { format } from "date-fns";
-import { CreateInput, UpdateInput } from "./transaction.schema";
+import { CreateType, UpdateType, ParamsType, QueryType, GranularityType } from "./transaction.schema";
 import { getWalletBalance } from "../../helpers/get-wallet-balance";
+import { groupTrend } from "../../helpers/group-trend";
+import { Prisma } from "@prisma/client";
 
 // Create
-export async function create(data: CreateInput, userId: number) {
+export async function create(data: CreateType, userId: number) {
   const { type, amount, note, time, sourceWalletId, destinationWalletId } = data;
 
   const user = await prisma.user.findUnique({
@@ -239,7 +241,7 @@ export async function create(data: CreateInput, userId: number) {
 }
 
 // Update
-export async function update(data: UpdateInput, transactionId: number, userId: number) {
+export async function update(data: UpdateType, {id}: ParamsType, userId: number) {
   if (Object.keys(data).length === 0) {
     throw new AppError(422, {
       general: ["At least one field is required"]
@@ -248,7 +250,7 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
 
   const oldTransaction = await prisma.transaction.findFirst({
     where: {
-      id: transactionId,
+      id,
       OR: [
         {
           sourceWallet: {
@@ -350,7 +352,7 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
 
     const newTransaction = await prisma.transaction.update({
       where: {
-        id: transactionId
+        id,
       },
       data: {
         type,
@@ -400,7 +402,7 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
       })
     }
 
-    const sourceWalletBalance = await getWalletBalance(sourceWalletId, transactionId)
+    const sourceWalletBalance = await getWalletBalance(sourceWalletId, id)
 
     if (sourceWalletBalance.lessThan(amount)) {
       throw new AppError(422, {
@@ -410,7 +412,7 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
 
     const newTransaction = await prisma.transaction.update({
       where: {
-        id: transactionId
+        id,
       },
       data: {
         type,
@@ -496,7 +498,7 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
       })
     }
 
-    const sourceWalletBalance = await getWalletBalance(sourceWalletId, transactionId)
+    const sourceWalletBalance = await getWalletBalance(sourceWalletId, id)
       
     if (sourceWalletBalance.lessThan(amount)) {
       throw new AppError(422, {
@@ -506,7 +508,7 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
 
     const newTransaction = await prisma.transaction.update({
       where: {
-        id: transactionId
+        id
       },
       data: {
         type,
@@ -531,10 +533,10 @@ export async function update(data: UpdateInput, transactionId: number, userId: n
 }
 
 // Delete
-export async function remove(transactionId: number, userId: number) {
+export async function remove({id}: ParamsType, userId: number) {
   const transaction = await prisma.transaction.findFirst({
     where: {
-      id: transactionId,
+      id,
       OR: [
         {
           sourceWallet: {
@@ -561,16 +563,16 @@ export async function remove(transactionId: number, userId: number) {
 
   await prisma.transaction.delete({
     where: {
-      id: transactionId
+      id,
     }
   })
 }
 
-// View a transaction
-export async function getTransaction(transactionId: number, userId: number) {
+// Get a transaction
+export async function getTransaction({id}: ParamsType, userId: number) {
   const transaction = await prisma.transaction.findUnique({
     where: {
-      id: transactionId,
+      id,
       OR: [
         {
           sourceWallet: {
@@ -637,7 +639,7 @@ export async function getTransaction(transactionId: number, userId: number) {
   }
 }
 
-// View transactions
+// Get transactions
 export async function getTransactions(userId: number) {
   const transactions = await prisma.transaction.findMany({
     where: {
@@ -696,4 +698,152 @@ export async function getTransactions(userId: number) {
   }))
 
   return localTransactions
+}
+
+// Get summary
+export async function getSummary(query: QueryType, userId: number) {
+  if (Object.keys(query).length === 0) {
+    throw new AppError(422, {
+      general: ["At least one query is required"]
+    })
+  }
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId
+    },
+    select: {
+      timezone: true
+    }
+  })
+
+  if (!user) {
+    throw new AppError(404, {
+      general: ["User not found"]
+    })
+  }
+
+  const timeFilter = {
+    ...(query.from && {
+      gte: fromZonedTime(query.from, user.timezone)
+    }),
+    ...(query.to && {
+      lte: fromZonedTime(query.to, user.timezone)
+    }),
+  }
+
+  const [totalIncomeResult, totalExpenseResult, incomeTrendResult, expenseTrendResult] = await Promise.all([
+    prisma.transaction.aggregate({
+      _sum: {
+        amount: true,
+      },
+      where: {
+        type: "INCOME",
+        time: timeFilter,
+        OR: [
+          {
+            sourceWallet: {
+              userId
+            }
+          },
+          {
+            destinationWallet: {
+              userId
+            }
+          },
+        ]
+      },
+    }),
+    prisma.transaction.aggregate({
+      _sum: {
+        amount: true,
+      },
+      where: {
+        type: "EXPENSE",
+        time: timeFilter,
+        OR: [
+          {
+            sourceWallet: {
+              userId
+            }
+          },
+          {
+            destinationWallet: {
+              userId
+            }
+          },
+        ]
+      },
+    }),
+    prisma.transaction.findMany({
+      where: {
+        type: "INCOME",
+        time: timeFilter,
+        OR: [
+          {
+            sourceWallet: {
+              userId
+            }
+          },
+          {
+            destinationWallet: {
+              userId
+            }
+          },
+        ]
+      },
+      select: {
+        amount: true,
+        time: true,
+      },
+    }),
+    prisma.transaction.findMany({
+      where: {
+        type: "EXPENSE",
+        time: timeFilter,
+        OR: [
+          {
+            sourceWallet: {
+              userId
+            }
+          },
+          {
+            destinationWallet: {
+              userId
+            }
+          },
+        ]
+      },
+      select: {
+        amount: true,
+        time: true,
+      },
+    }),
+  ])
+
+  const totalIncome = (totalIncomeResult._sum.amount ?? new Prisma.Decimal(0))
+  const totalExpense = (totalExpenseResult._sum.amount ?? new Prisma.Decimal(0))
+  const cashFlow = totalIncome.sub(totalExpense)
+
+
+  const localIncomeTrendResult = incomeTrendResult.map((item) => ({
+    ...item,
+    time: format(toZonedTime(item.time, user.timezone), "yyyy-MM-dd'T'HH:mm")
+  }))
+
+  const localExpenseTrendResult = expenseTrendResult.map((item) => ({
+    ...item,
+    time: format(toZonedTime(item.time, user.timezone), "yyyy-MM-dd'T'HH:mm")
+  }))
+
+  const incomeTrend = groupTrend(localIncomeTrendResult, query.granularity ?? "day")
+  const expenseTrend = groupTrend(localExpenseTrendResult, query.granularity ?? "day")
+
+  return {
+    totalIncome,
+    totalExpense,
+    cashFlow,
+    incomeTrend,
+    expenseTrend
+  }
 }

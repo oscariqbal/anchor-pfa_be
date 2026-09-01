@@ -43,5 +43,5 @@ export const updateSchema = createSchema.partial().strict()
 
 // === Types ===
 
-export type CreateInput = z.infer<typeof createSchema>;
-export type UpdateInput = z.infer<typeof updateSchema>;
+export type CreateType = z.infer<typeof createSchema>;
+export type UpdateType = z.infer<typeof updateSchema>;

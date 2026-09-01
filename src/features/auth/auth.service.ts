@@ -2,10 +2,10 @@ import { AppError } from "../../errors/app-error"
 import { prisma } from "../../lib/prisma";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { RegisterInput, LoginInput } from "./auth.schema";
+import { RegisterType, LoginType } from "./auth.schema";
 
 // Register
-export async function register(data: RegisterInput) {
+export async function register(data: RegisterType) {
   const { name, email, password } = data;
 
   const existingUser = await prisma.user.findUnique({
@@ -32,7 +32,7 @@ export async function register(data: RegisterInput) {
 }
 
 // Login
-export async function login(data: LoginInput) {
+export async function login(data: LoginType) {
   const { email, password } = data;
 
   const user = await prisma.user.findUnique({

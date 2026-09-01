@@ -99,7 +99,7 @@ export async function remove(req: Request, res: Response) {
   }
 }
 
-// View a wallet
+// Get a wallet
 export async function getWallet(req: Request, res: Response) {
   const params = paramsSchema.safeParse(req.params)
 
@@ -113,12 +113,12 @@ export async function getWallet(req: Request, res: Response) {
     const response = await walletService.getWallet(params.data.id, req.user.id);
 
     return res.status(200).json(
-      successResponse("Get wallet data success", response)
+      successResponse("Get wallet success", response)
     )
   } catch (error) {
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse("Get wallet data failed", error.errors)
+        errorResponse("Get wallet failed", error.errors)
       )
     }
 
@@ -128,18 +128,18 @@ export async function getWallet(req: Request, res: Response) {
   }
 }
 
-// View wallets
+// Get wallets
 export async function getWallets(req: Request, res: Response) {
   try {
     const response = await walletService.getWallets(req.user.id)
 
     return res.status(200).json(
-      successResponse("Get wallets data success", response)
+      successResponse("Get wallets success", response)
     )
   } catch (error) {
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse("Get wallets data failed", error.errors)
+        errorResponse("Get wallets failed", error.errors)
       )
     }
 

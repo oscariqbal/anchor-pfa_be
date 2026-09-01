@@ -109,7 +109,7 @@ Decisions made:
 - Wallet deleted
 - If the wallet have transaction, related transaction deleted
 
-## 4. View wallet
+## 4. Get wallet
 
 ### **Input Spesification**
 
@@ -140,7 +140,7 @@ Decisions made:
 
 - Wallet data sent
 
-## 5. View wallets
+## 5. Get wallets
 
 ### **Input Spesification**
 

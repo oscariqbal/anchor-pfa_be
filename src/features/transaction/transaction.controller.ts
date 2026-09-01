@@ -2,7 +2,7 @@ import { AppError } from "../../errors/app-error"
 import { successResponse, errorResponse } from "../../response/response";
 import { mapZodErrors } from "../../errors/validation-error";
 import { Request, Response } from "express";
-import { createSchema, paramsSchema, updateSchema } from "./transaction.schema";
+import { createSchema, updateSchema, paramsSchema, querySchema } from "./transaction.schema";
 import * as transactionService from "./transaction.service"
 
 // Create
@@ -52,7 +52,7 @@ export async function update(req: Request, res: Response) {
   }
 
   try {
-    const response = await transactionService.update(body.data, params.data.id, req.user.id);
+    const response = await transactionService.update(body.data, params.data, req.user.id);
 
     return res.status(200).json(
       successResponse("Update transaction success", response)
@@ -81,10 +81,10 @@ export async function remove(req: Request, res: Response) {
   }
 
   try {
-    await transactionService.remove(params.data.id, req.user.id)
+    await transactionService.remove(params.data, req.user.id)
 
     return res.status(200).json(
-      successResponse("Transaction destroyed successfully")
+      successResponse("Delete transaction success")
     )
   } catch (error) {
     if (error instanceof AppError) {
@@ -99,7 +99,7 @@ export async function remove(req: Request, res: Response) {
   }
 }
 
-// View a transaction
+// Get a transaction
 export async function getTransaction(req: Request, res: Response) {
   const params = paramsSchema.safeParse(req.params)
 
@@ -110,15 +110,15 @@ export async function getTransaction(req: Request, res: Response) {
   }
 
   try {
-    const response = await transactionService.getTransaction(params.data.id, req.user.id);
+    const response = await transactionService.getTransaction(params.data, req.user.id);
 
     return res.status(200).json(
-      successResponse("Transaction retrieved successfully", response)
+      successResponse("Get transaction success", response)
     )
   } catch (error) {
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse("Get transaction data failed", error.errors)
+        errorResponse("Get transaction failed", error.errors)
       )
     }
 
@@ -128,18 +128,47 @@ export async function getTransaction(req: Request, res: Response) {
   }
 }
 
-// View transactions
+// Get transactions
 export async function getTransactions(req: Request, res: Response) {
   try {
     const response = await transactionService.getTransactions(req.user.id)
 
     return res.status(200).json(
-      successResponse("Transactions retrieved successfully", response)
+      successResponse("Get transactions success", response)
     )
   } catch (error) {
     if (error instanceof AppError) {
       return res.status(error.statusCode).json(
-        errorResponse("Get transactions data failed", error.errors)
+        errorResponse("Get transactions failed", error.errors)
+      )
+    }
+
+    return res.status(500).json(
+      errorResponse("Internal server error")
+    )
+  }
+}
+
+// Get summary
+export async function getSummary(req: Request, res: Response) {
+  const query = querySchema.safeParse(req.query)
+
+  if (!query.success) {
+    return res.status(422).json(
+      errorResponse("Request validation failed", {field: mapZodErrors(query.error)})
+    )
+  }
+
+  try {
+    const response = await transactionService.getSummary(query.data, req.user.id)
+
+    return res.status(200).json(
+      successResponse("Get transaction summary success", response)
+    )
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json(
+        errorResponse("Get transaction summary failed", error.errors)
       )
     }
 

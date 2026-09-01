@@ -85,13 +85,13 @@ export async function logout(req: Request, res: Response) {
   }
 }
 
-// View account
+// Get current user
 export async function getCurrentUser(req: Request, res: Response) {
   try {
     const response = await authService.getCurrentUser(req.user.id);
 
     return res.status(200).json(
-      successResponse("Get account success", response)
+      successResponse("Get current user success", response)
     )
   } catch (error) {
     return res.status(500).json(

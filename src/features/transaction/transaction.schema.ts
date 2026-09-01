@@ -12,13 +12,43 @@ export const paramsSchema = z.object({
 })
 
 // === Query ===
-// example, query filters will added soon
+
+const GranularityEnum = ["day", "week", "month"]
+
 export const querySchema = z.object({
+  page: z
+    .coerce
+    .number("Transaction page must be a number")
+    .optional(),
+  limit: z
+    .coerce
+    .number("Transaction limit must be a number")
+    .optional(),
+  search: z
+    .string("Transaction search must be a string")
+    .optional(),
+  sortBy: z
+    .string("Transaction sort by must be a string")
+    .optional(),
+  granularity: z
+    .enum(GranularityEnum, ("Invalid transaction granularity"))
+    .optional(),
   type: z
     .enum(TransactionType, "Invalid transaction type")
     .optional(),
-  search: z 
-    .number("Transaction search must be a number")
+  from: z
+    .iso
+    .datetime({local: true})
+    .optional(),
+  to: z
+    .iso
+    .datetime({local: true})
+    .optional(),
+  walletId: z
+    .coerce
+    .number("Transaction wallet id must be a number")
+    .int("Transaction wallet id must be an integer")
+    .positive("Transaction wallet id must be positive")
     .optional(),
 });
 
@@ -56,5 +86,8 @@ export const updateSchema = createSchema.partial().strict()
 
 // === Types ===
 
-export type CreateInput = z.infer<typeof createSchema>;
-export type UpdateInput = z.infer<typeof updateSchema>;
+export type CreateType = z.infer<typeof createSchema>;
+export type UpdateType = z.infer<typeof updateSchema>;
+export type QueryType = z.infer<typeof querySchema>;
+export type ParamsType = z.infer<typeof paramsSchema>
+export type GranularityType = z.infer<typeof GranularityEnum>;

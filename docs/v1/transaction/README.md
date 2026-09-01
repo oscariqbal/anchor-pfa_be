@@ -153,7 +153,7 @@ In the end, we want to ensure that transaction can represent user's financial de
 
 - Transaction deleted
 
-## 4. View transaction
+## 4. Get transaction
 
 ### **Input Spesification**
 
@@ -183,7 +183,7 @@ In the end, we want to ensure that transaction can represent user's financial de
 
 - Transaction data sent
 
-## 5. View transactions
+## 5. Get transactions
 
 ### **Input Spesification**
 
@@ -211,3 +211,33 @@ In the end, we want to ensure that transaction can represent user's financial de
 ### **System Postcondition**
 
 - Transaction datas sent
+
+## 6. Get summary
+
+### **Input Spesification**
+
+| Query | Type | Properties | Description |
+|-------|------|------------|-------------|
+| type | enum | required | Transaction's type |
+| from | datetime | required | Transaction's time |
+| to | datetime | required | Transaction's time |
+
+### **Business Rule**  
+
+- none
+
+### **System Precondition**
+
+- User must be active
+- There must be at least one transaction
+
+### **System Process**
+
+- Identificate user
+- Validate data
+- Get data from transactions
+- Send transaction datas
+
+### **System Postcondition**
+
+- Transaction summary sent
