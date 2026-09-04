@@ -1,37 +1,16 @@
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../errors/app-error"
-import { fromZonedTime, toZonedTime } from "date-fns-tz";
-import { format } from "date-fns";
-import { CreateType, UpdateType, ParamsType, QueryType, GranularityType } from "./transaction.schema";
+import { CreateType, UpdateType, ParamsType, QueryType } from "./transaction.schema";
 import { getWalletBalance } from "../../helpers/get-wallet-balance";
-import { groupTrend } from "../../helpers/group-trend";
 import { Prisma } from "@prisma/client";
 
 // Create
 export async function create(data: CreateType, userId: number) {
-  const { type, amount, note, time, sourceWalletId, destinationWalletId } = data;
+  const { type, amount, note, datetime, sourceWalletId, destinationWalletId } = data;
 
-  const user = await prisma.user.findUnique({
-    where: {
-      id: userId
-    },
-    select: {
-      timezone: true
-    }
-  })
+  const datetimeInDate = new Date(datetime)
 
-  if (!user) {
-    throw new AppError(404, {
-      general: ["User not found"]
-    })
-  }
-    
-  const utcTime = fromZonedTime(
-    time,
-    user.timezone
-  );
-
-  if (utcTime > new Date()) {
+  if (datetimeInDate > new Date()) {
     throw new AppError(422, {
       field: {
         time: ["Transaction time cannot be in the future"]
@@ -72,21 +51,13 @@ export async function create(data: CreateType, userId: number) {
         type,
         amount,
         note,
-        time: utcTime,
+        datetime: datetimeInDate,
         sourceWalletId: null,
         destinationWalletId
       }
     })
 
-    const localTime = toZonedTime(
-      newTransaction.time,
-      user.timezone
-    );
-
-    return {
-      ...newTransaction,
-      time: format(localTime, "yyyy-MM-dd'T'HH:mm")
-    }
+    return newTransaction
 
   } else if (type === "EXPENSE") {
 
@@ -129,21 +100,13 @@ export async function create(data: CreateType, userId: number) {
         type,
         amount,
         note,
-        time: utcTime,
+        datetime: datetimeInDate,
         sourceWalletId,
         destinationWalletId: null
       }
     })
 
-    const localTime = toZonedTime(
-      newTransaction.time,
-      user.timezone
-    );
-
-    return {
-      ...newTransaction,
-      time: format(localTime, "yyyy-MM-dd'T'HH:mm")
-    }
+    return newTransaction
 
   } else if (type === "TRANSFER") {
 
@@ -222,21 +185,13 @@ export async function create(data: CreateType, userId: number) {
         type,
         amount,
         note,
-        time: utcTime,
+        datetime: datetimeInDate,
         sourceWalletId,
         destinationWalletId
       }
     })
 
-    const localTime = toZonedTime(
-      newTransaction.time,
-      user.timezone
-    );
-
-    return {
-      ...newTransaction,
-      time: format(localTime, "yyyy-MM-dd'T'HH:mm")
-    }
+    return newTransaction
   }
 }
 
@@ -280,31 +235,13 @@ export async function update(data: UpdateType, {id}: ParamsType, userId: number)
       general: ["Transaction not found"]
     })
   }
-
-  const user = await prisma.user.findUnique({
-    where: {
-      id: userId
-    },
-    select: {
-      timezone: true
-    }
-  })
-
-  if (!user) {
-    throw new AppError(404, {
-      general: ["User not found"]
-    })
-  }
   
-  let utcTime: Date | undefined
+  let datetimeInDate: Date | undefined
 
-  if (data.time !== undefined) {
-    utcTime = fromZonedTime(
-      data.time,
-      user.timezone
-    );
+  if (data.datetime !== undefined) {
+    datetimeInDate = new Date(data.datetime)
 
-    if (utcTime > new Date()) {
+    if (datetimeInDate > new Date()) {
       throw new AppError(422, {
         field: {
           time: ["Transaction time cannot be in the future"]
@@ -358,21 +295,13 @@ export async function update(data: UpdateType, {id}: ParamsType, userId: number)
         type,
         amount,
         note: data.note,
-        time: utcTime,
+        datetime: datetimeInDate,
         sourceWalletId: null,
         destinationWalletId
       }
     })
 
-    const localTime = toZonedTime(
-      newTransaction.time,
-      user.timezone
-    );
-
-    return {
-      ...newTransaction,
-      time: format(localTime, "yyyy-MM-dd'T'HH:mm")
-    }
+    return newTransaction
 
   } else if (type === "EXPENSE") {
 
@@ -418,21 +347,13 @@ export async function update(data: UpdateType, {id}: ParamsType, userId: number)
         type,
         amount,
         note: data.note,
-        time: utcTime,
+        datetime: datetimeInDate,
         sourceWalletId,
         destinationWalletId: null
       }
     })
 
-    const localTime = toZonedTime(
-      newTransaction.time,
-      user.timezone
-    );
-
-    return {
-      ...newTransaction,
-      time: format(localTime, "yyyy-MM-dd'T'HH:mm")
-    }
+    return newTransaction
 
   } else if (type === "TRANSFER") {
 
@@ -514,21 +435,13 @@ export async function update(data: UpdateType, {id}: ParamsType, userId: number)
         type,
         amount,
         note: data.note,
-        time: utcTime,
+        datetime: datetimeInDate,
         sourceWalletId,
         destinationWalletId
       }
     })
 
-    const localTime = toZonedTime(
-      newTransaction.time,
-      user.timezone
-    );
-
-    return {
-      ...newTransaction,
-      time: format(localTime, "yyyy-MM-dd'T'HH:mm")
-    }
+    return newTransaction
   }
 }
 
@@ -591,7 +504,7 @@ export async function getTransaction({id}: ParamsType, userId: number) {
       type: true,
       amount: true,
       note: true,
-      time: true,
+      datetime: true,
       sourceWallet: {
         select: {
           id: true,
@@ -613,30 +526,7 @@ export async function getTransaction({id}: ParamsType, userId: number) {
     });
   }
 
-  const user = await prisma.user.findUnique({
-    where: {
-      id: userId
-    },
-    select: {
-      timezone: true
-    }
-  })
-
-  if (!user) {
-    throw new AppError(404, {
-      general: ["User not found"]
-    })
-  }
-
-  const localTime = toZonedTime(
-    transaction.time,
-    user.timezone
-  )
-
-  return {
-    ...transaction,
-    time: format(localTime, "yyyy-MM-dd'T'HH:mm")
-  }
+  return transaction
 }
 
 // Get transactions
@@ -661,7 +551,7 @@ export async function getTransactions(userId: number) {
       type: true,
       amount: true,
       note: true,
-      time: true,
+      datetime: true,
       sourceWallet: {
         select: {
           id: true,
@@ -677,27 +567,7 @@ export async function getTransactions(userId: number) {
     },
   })
 
-  const user = await prisma.user.findUnique({
-    where: {
-      id: userId
-    },
-    select: {
-      timezone: true
-    }
-  })
-
-  if (!user) {
-    throw new AppError(404, {
-      general: ["User not found"]
-    })
-  }
-
-  const localTransactions = transactions.map((transaction) => ({
-    ...transaction,
-    time: format(toZonedTime(transaction.time, user.timezone), "yyyy-MM-dd'T'HH:mm")
-  }))
-
-  return localTransactions
+  return transactions
 }
 
 // Get summary
@@ -708,27 +578,12 @@ export async function getSummary(query: QueryType, userId: number) {
     })
   }
 
-  const user = await prisma.user.findUnique({
-    where: {
-      id: userId
-    },
-    select: {
-      timezone: true
-    }
-  })
-
-  if (!user) {
-    throw new AppError(404, {
-      general: ["User not found"]
-    })
-  }
-
   const timeFilter = {
     ...(query.from && {
-      gte: fromZonedTime(query.from, user.timezone)
+      gte: query.from
     }),
     ...(query.to && {
-      lte: fromZonedTime(query.to, user.timezone)
+      lt: query.to
     }),
   }
 
@@ -739,7 +594,7 @@ export async function getSummary(query: QueryType, userId: number) {
       },
       where: {
         type: "INCOME",
-        time: timeFilter,
+        datetime: timeFilter,
         OR: [
           {
             sourceWallet: {
@@ -760,7 +615,7 @@ export async function getSummary(query: QueryType, userId: number) {
       },
       where: {
         type: "EXPENSE",
-        time: timeFilter,
+        datetime: timeFilter,
         OR: [
           {
             sourceWallet: {
@@ -778,7 +633,7 @@ export async function getSummary(query: QueryType, userId: number) {
     prisma.transaction.findMany({
       where: {
         type: "INCOME",
-        time: timeFilter,
+        datetime: timeFilter,
         OR: [
           {
             sourceWallet: {
@@ -794,13 +649,13 @@ export async function getSummary(query: QueryType, userId: number) {
       },
       select: {
         amount: true,
-        time: true,
+        datetime: true,
       },
     }),
     prisma.transaction.findMany({
       where: {
         type: "EXPENSE",
-        time: timeFilter,
+        datetime: timeFilter,
         OR: [
           {
             sourceWallet: {
@@ -816,7 +671,7 @@ export async function getSummary(query: QueryType, userId: number) {
       },
       select: {
         amount: true,
-        time: true,
+        datetime: true,
       },
     }),
   ])
@@ -825,25 +680,11 @@ export async function getSummary(query: QueryType, userId: number) {
   const totalExpense = (totalExpenseResult._sum.amount ?? new Prisma.Decimal(0))
   const cashFlow = totalIncome.sub(totalExpense)
 
-
-  const localIncomeTrendResult = incomeTrendResult.map((item) => ({
-    ...item,
-    time: format(toZonedTime(item.time, user.timezone), "yyyy-MM-dd'T'HH:mm")
-  }))
-
-  const localExpenseTrendResult = expenseTrendResult.map((item) => ({
-    ...item,
-    time: format(toZonedTime(item.time, user.timezone), "yyyy-MM-dd'T'HH:mm")
-  }))
-
-  const incomeTrend = groupTrend(localIncomeTrendResult, query.granularity ?? "day")
-  const expenseTrend = groupTrend(localExpenseTrendResult, query.granularity ?? "day")
-
   return {
     totalIncome,
     totalExpense,
     cashFlow,
-    incomeTrend,
-    expenseTrend
+    incomeTrendResult,
+    expenseTrendResult
   }
 }

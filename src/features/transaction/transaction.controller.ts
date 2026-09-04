@@ -144,7 +144,7 @@ export async function getTransactions(req: Request, res: Response) {
     }
 
     return res.status(500).json(
-      errorResponse("Internal server error")
+      errorResponse("Internal server errora")
     )
   }
 }

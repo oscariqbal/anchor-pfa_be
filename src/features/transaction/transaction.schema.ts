@@ -38,11 +38,11 @@ export const querySchema = z.object({
     .optional(),
   from: z
     .iso
-    .datetime({local: true})
+    .datetime()
     .optional(),
   to: z
     .iso
-    .datetime({local: true})
+    .datetime()
     .optional(),
   walletId: z
     .coerce
@@ -66,8 +66,8 @@ export const createSchema = z.object({
     .trim()
     .min(1, "Transaction note is required")
     .max(255, "Transaction note must be at most 255 characters"),
-  time: z
-    .iso.datetime({local: true}),
+  datetime: z
+    .iso.datetime(),
   sourceWalletId: z
     .coerce
     .number("Source Wallet Id amount must be a number")

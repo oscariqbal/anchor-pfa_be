@@ -94,6 +94,12 @@ export async function getCurrentUser(req: Request, res: Response) {
       successResponse("Get current user success", response)
     )
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json(
+        errorResponse("Get current user failed", error.errors)
+      )
+    }
+
     return res.status(500).json(
       errorResponse("Internal server error")
     )
