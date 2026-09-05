@@ -29,7 +29,7 @@ export async function create(req: Request, res: Response) {
     }
 
     return res.status(500).json(
-      errorResponse("Internal server error")
+      errorResponse("Internal server error", {})
     )
   }
 }
@@ -65,7 +65,7 @@ export async function update(req: Request, res: Response) {
     }
 
     return res.status(500).json(
-      errorResponse("Internal server error")
+      errorResponse("Internal server error", {})
     )
   }
 }
@@ -94,7 +94,7 @@ export async function remove(req: Request, res: Response) {
     }
 
     return res.status(500).json(
-      errorResponse("Internal server error")
+      errorResponse("Internal server error", {})
     )
   }
 }
@@ -123,7 +123,7 @@ export async function getWallet(req: Request, res: Response) {
     }
 
     return res.status(500).json(
-      errorResponse("Internal server error")
+      errorResponse("Internal server error", {})
     )
   }
 }
@@ -144,7 +144,7 @@ export async function getWallets(req: Request, res: Response) {
     }
 
     return res.status(500).json(
-      errorResponse("Internal server error")
+      errorResponse("Internal server error", {})
     )
   }
 }

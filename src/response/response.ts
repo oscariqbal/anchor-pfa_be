@@ -1,17 +1,28 @@
-import { ApiError, ApiResponse } from "./response.type"
+type ApiError = {
+  field?: Record<string, string[]>
+  general?: string[]
+};
 
-export function successResponse<T>( message: string, data: T | null = null ) : ApiResponse<T> {
+type SuccessResponse<T> = {
+  message: string
+  data: T | null
+}
+
+type ErrorResponse = {
+  message: string
+  errors: ApiError
+}
+
+export function successResponse<T>( message: string, data: T | null = null ) : SuccessResponse<T> {
   return {
     message,
     data,
-    errors: null,
   }
 }
 
-export function errorResponse( message: string, errors: ApiError | null = null ) : ApiResponse<null> {
+export function errorResponse( message: string, errors: ApiError ) : ErrorResponse {
   return {
     message,
-    data: null,
     errors,
   }
 }

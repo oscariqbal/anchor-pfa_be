@@ -29,7 +29,7 @@ export async function register(req: Request, res: Response) {
     }
 
     return res.status(500).json(
-      errorResponse("Internal server error")
+      errorResponse("Internal server error", {})
     )
   }
 }
@@ -65,7 +65,7 @@ export async function login(req: Request, res: Response) {
     }
 
     return res.status(500).json(
-      errorResponse("Internal server error")
+      errorResponse("Internal server error", {})
     )
   }
 }
@@ -80,7 +80,7 @@ export async function logout(req: Request, res: Response) {
     )
   } catch (error) {
     return res.status(500).json(
-      errorResponse("Internal server error")
+      errorResponse("Internal server error", {})
     )
   }
 }
@@ -101,7 +101,7 @@ export async function getCurrentUser(req: Request, res: Response) {
     }
 
     return res.status(500).json(
-      errorResponse("Internal server error")
+      errorResponse("Internal server error", {})
     )
   }
 }

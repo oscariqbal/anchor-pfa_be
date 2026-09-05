@@ -82,7 +82,7 @@ export const createSchema = z.object({
     .optional(),
 });
 
-export const updateSchema = createSchema.partial().strict()
+export const updateSchema = createSchema.partial()
 
 // === Types ===
 

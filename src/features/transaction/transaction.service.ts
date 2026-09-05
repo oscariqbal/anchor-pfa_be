@@ -13,7 +13,7 @@ export async function create(data: CreateType, userId: number) {
   if (datetimeInDate > new Date()) {
     throw new AppError(422, {
       field: {
-        time: ["Transaction time cannot be in the future"]
+        datetime: ["Transaction time cannot be in the future"]
       }
     })
   }
@@ -224,7 +224,7 @@ export async function update(data: UpdateType, {id}: ParamsType, userId: number)
       type: true,
       amount: true,
       note: true,
-      time: true,
+      datetime: true,
       sourceWalletId: true,
       destinationWalletId: true,
     }
@@ -244,7 +244,7 @@ export async function update(data: UpdateType, {id}: ParamsType, userId: number)
     if (datetimeInDate > new Date()) {
       throw new AppError(422, {
         field: {
-          time: ["Transaction time cannot be in the future"]
+          datetime: ["Transaction time cannot be in the future"]
         }
       })
     }
