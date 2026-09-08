@@ -13,7 +13,7 @@ export async function create(data: CreateType, userId: number) {
   if (datetimeInDate > new Date()) {
     throw new AppError(422, {
       field: {
-        datetime: ["Transaction time cannot be in the future"]
+        datetime: ["Transaction datetime cannot be in the future"]
       }
     })
   }
@@ -128,10 +128,7 @@ export async function create(data: CreateType, userId: number) {
 
     if (sourceWalletId === destinationWalletId) {
       throw new AppError(409, {
-        field: {
-          sourceWalletId: ["Source wallet and destination wallet cannot be the same"],
-          destinationWalletId: ["Source wallet and destination wallet cannot be the same"]
-        }
+        general: ["Source wallet and destination wallet cannot be the same"],
       })
     }
 
@@ -572,12 +569,6 @@ export async function getTransactions(userId: number) {
 
 // Get summary
 export async function getSummary(query: QueryType, userId: number) {
-  if (Object.keys(query).length === 0) {
-    throw new AppError(422, {
-      general: ["At least one query is required"]
-    })
-  }
-
   const timeFilter = {
     ...(query.from && {
       gte: query.from
@@ -587,7 +578,7 @@ export async function getSummary(query: QueryType, userId: number) {
     }),
   }
 
-  const [totalIncomeResult, totalExpenseResult, incomeTrendResult, expenseTrendResult] = await Promise.all([
+  const [totalIncomeResult, totalExpenseResult, incomeTrend, expenseTrend] = await Promise.all([
     prisma.transaction.aggregate({
       _sum: {
         amount: true,
@@ -684,7 +675,7 @@ export async function getSummary(query: QueryType, userId: number) {
     totalIncome,
     totalExpense,
     cashFlow,
-    incomeTrendResult,
-    expenseTrendResult
+    incomeTrend,
+    expenseTrend
   }
 }

@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { TransactionType } from "@prisma/client";
 
+const GranularityEnum = ["day", "week", "month"]
+export type GranularityType = z.infer<typeof GranularityEnum>;
+
 // === Params ===
 
 export const paramsSchema = z.object({
@@ -12,8 +15,6 @@ export const paramsSchema = z.object({
 })
 
 // === Query ===
-
-const GranularityEnum = ["day", "week", "month"]
 
 export const querySchema = z.object({
   page: z
@@ -84,10 +85,21 @@ export const createSchema = z.object({
 
 export const updateSchema = createSchema.partial()
 
+export const summarySchema = z.object({
+  from: z
+    .iso
+    .datetime(),
+  to: z
+    .iso
+    .datetime()
+});
+
 // === Types ===
+
+export type ParamsType = z.infer<typeof paramsSchema>
+
+export type QueryType = z.infer<typeof querySchema>;
 
 export type CreateType = z.infer<typeof createSchema>;
 export type UpdateType = z.infer<typeof updateSchema>;
-export type QueryType = z.infer<typeof querySchema>;
-export type ParamsType = z.infer<typeof paramsSchema>
-export type GranularityType = z.infer<typeof GranularityEnum>;
+export type SummaryType = z.infer<typeof summarySchema>;
