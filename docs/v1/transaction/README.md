@@ -22,7 +22,7 @@ In the end, we want to ensure that transaction can represent user's financial de
 | type | enum | required | Transaction's type |
 | amount | number | required | Amount of money |
 | note | string | required | Transaction's note |
-| time | datetime | required | Transaction's time |
+| datetime | datetime | required | Transaction's datetime |
 | sourceWalletId | number | optional | Transaction's source wallet |
 | destinationWalletId | number | optional | Transaction's destination wallet |
 
@@ -30,8 +30,8 @@ In the end, we want to ensure that transaction can represent user's financial de
 
 - amount is required and must be positive
 - note is required
-- time cannot be in the future
-- time set to utc format
+- datetime cannot be in the future
+- datetime set to utc format
 
 ** If type is INCOME: **
 - destinationWallet is required
@@ -75,7 +75,7 @@ In the end, we want to ensure that transaction can represent user's financial de
 | type | enum | optional | Transaction's type |
 | amount | number | optional | Amount of money |
 | note | string | optional | Transaction's note |
-| time | datetime | optional | Transaction's time |
+| datetime | datetime | optional | Transaction's datetime |
 | sourceWalletId | number | optional | Transaction's source wallet |
 | destinationWalletId | number | optional | Transaction's destination wallet |
 
@@ -84,8 +84,8 @@ In the end, we want to ensure that transaction can represent user's financial de
 - If amount was changed, amount is required and must be positive
 - If amount was changed and type is EXPENSE or TRANSFER, amount cannot exceed sourceWalletId available balance
 - If note was changed, note is required
-- If time was changed, time cannot be in the future
-- If time was changed, time set to utc format
+- If datetime was changed, datetime cannot be in the future
+- If datetime was changed, datetime set to utc format
 - If sourceWalletId was changed, sourceWalletId balance must be more than amount
 - If sourceWalletId was changed, sourceWalletId must provided in wallet
 - If destinationWalletId was changed, destinationWalletId must provided in wallet

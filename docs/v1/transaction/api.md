@@ -19,9 +19,9 @@
 ```text
 {
   "type": "",
-  "note": "",
   "amount": ,
-  "time": 2026-08-26T20:07,
+  "note": "",
+  "datetime": 2026-08-26T20:07,
   "sourceWalletId": ,
   "destinationWalletId": 
 }
@@ -66,6 +66,7 @@
       "type": "EXPENSE",
       "amount": "",
       "note": "",
+      "datetime": 2026-08-26T20:07,
       "sourceWallet": {
           "id": ,
           "name": ""
@@ -77,6 +78,7 @@
       "type": "TRANSFER",
       "amount": "",
       "note": "",
+      "datetime": 2026-08-26T20:07,
       "sourceWallet": {
           "id": ,
           "name": ""
@@ -91,6 +93,7 @@
       "type": "INCOME",
       "amount": "",
       "note": "",
+      "datetime": 2026-08-26T20:07,
       "sourceWallet": null,
       "destinationWallet": {
           "id": ,
