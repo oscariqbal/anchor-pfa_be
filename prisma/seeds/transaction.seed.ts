@@ -9,8 +9,6 @@ export default async function transactionSeed(count: number) {
     let destinationWalletId: number | null
     let amount: string
 
-    let lastDatetime = faker.date.past({ years: 1 })
-
     const wallets = await prisma.wallet.findMany({
       select: {
         id: true,
@@ -18,11 +16,23 @@ export default async function transactionSeed(count: number) {
       }
     })
 
+    const endDate = new Date()
+    const startDate = new Date(endDate)
+    
+    startDate.setFullYear(startDate.getFullYear() - 2)
+
+    const datetimes = Array.from({ length: count }, () =>
+      faker.date.between({
+        from: startDate,
+        to: endDate
+      })
+    )
+
+    datetimes.sort((a, b) => a.getTime() - b.getTime())
+
     const walletIds = wallets.map((wallet) => wallet.id)
 
-    for (let i = 0; i < count; i++) {
-      const datetime = faker.date.between({from: lastDatetime, to: new Date()})
-      lastDatetime = datetime
+    for (const datetime of datetimes) {
 
       const walletsWithBalance = await Promise.all(
         wallets.map(async (wallet) => {
