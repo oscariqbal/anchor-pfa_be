@@ -1,6 +1,6 @@
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../errors/app-error"
-import { CreateType, UpdateType, ParamsType, QueryType } from "./transaction.schema";
+import { CreateType, UpdateType, ParamsType, QueryType, SummaryType } from "./transaction.schema";
 import { getWalletBalance } from "../../helpers/get-wallet-balance";
 import { Prisma } from "@prisma/client";
 
@@ -527,48 +527,74 @@ export async function getTransaction({id}: ParamsType, userId: number) {
 }
 
 // Get transactions
-export async function getTransactions(userId: number) {
-  const transactions = await prisma.transaction.findMany({
-    where: {
-      OR: [
-        {
-          sourceWallet: {
-            userId
+export async function getTransactions(userId: number, query?: QueryType) {
+  const page = query?.page ?? 1
+  const limit = query?.limit ?? 20
+
+  const skip = (page - 1) * limit
+  
+  const [transactions, total] = await Promise.all([ 
+    prisma.transaction.findMany({
+      where: {
+        OR: [
+          {
+            sourceWallet: {
+              userId
+            }
+          },
+          {
+            destinationWallet: {
+              userId
+            }
+          },
+        ]
+      },
+      select: {
+        id: true,
+        type: true,
+        amount: true,
+        note: true,
+        datetime: true,
+        sourceWallet: {
+          select: {
+            id: true,
+            name: true,
           }
         },
-        {
-          destinationWallet: {
-            userId
+        destinationWallet: {
+          select: {
+            id: true,
+            name: true,
           }
-        },
-      ]
-    },
-    select: {
-      id: true,
-      type: true,
-      amount: true,
-      note: true,
-      datetime: true,
-      sourceWallet: {
-        select: {
-          id: true,
-          name: true,
         }
       },
-      destinationWallet: {
-        select: {
-          id: true,
-          name: true,
-        }
-      }
-    },
-  })
+      skip,
+      take: limit
+    }),
 
-  return transactions
+    prisma.transaction.count({
+      where: {
+        OR: [
+          {
+            sourceWallet: {
+              userId
+            }
+          },
+          {
+            destinationWallet: {
+              userId
+            }
+          },
+        ]
+      },
+    }),
+  ])
+
+  return {items: transactions, totalItems: total}
 }
 
 // Get summary
-export async function getSummary(query: QueryType, userId: number) {
+export async function getSummary(query: SummaryType, userId: number) {
   const timeFilter = {
     ...(query.from && {
       gte: query.from

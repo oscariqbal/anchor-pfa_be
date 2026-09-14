@@ -2,7 +2,7 @@ import { AppError } from "../../errors/app-error"
 import { successResponse, errorResponse } from "../../response/response";
 import { mapZodErrors } from "../../errors/validation-error";
 import { Request, Response } from "express";
-import { createSchema, updateSchema, paramsSchema, querySchema } from "./transaction.schema";
+import { createSchema, updateSchema, paramsSchema, querySchema, summarySchema } from "./transaction.schema";
 import * as transactionService from "./transaction.service"
 
 // Create
@@ -130,8 +130,16 @@ export async function getTransaction(req: Request, res: Response) {
 
 // Get transactions
 export async function getTransactions(req: Request, res: Response) {
+  const query = querySchema.safeParse(req.query)
+
+  if (!query.success) {
+    return res.status(422).json(
+      errorResponse("Request validation failed", {field: mapZodErrors(query.error)})
+    )
+  }
+
   try {
-    const response = await transactionService.getTransactions(req.user.id)
+    const response = await transactionService.getTransactions(req.user.id, query.data)
 
     return res.status(200).json(
       successResponse("Get transactions success", response)
@@ -151,7 +159,7 @@ export async function getTransactions(req: Request, res: Response) {
 
 // Get summary
 export async function getSummary(req: Request, res: Response) {
-  const query = querySchema.safeParse(req.query)
+  const query = summarySchema.safeParse(req.query)
 
   if (!query.success) {
     return res.status(422).json(
