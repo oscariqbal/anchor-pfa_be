@@ -32,6 +32,8 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "docker:dev": "docker compose --env-file .env.dev -f compose.yml -f compose.dev.yml up --build --watch",
+    "docker:dev:down": "docker compose --env-file .env.dev -f compose.yml -f compose.dev.yml down"
   }
 }

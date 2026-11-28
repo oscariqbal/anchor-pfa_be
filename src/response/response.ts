@@ -1,4 +1,4 @@
-type ApiError = {
+export type ApiError = {
   field?: Record<string, string[]>
   general?: string[]
 };

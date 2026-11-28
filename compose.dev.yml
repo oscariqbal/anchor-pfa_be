@@ -1,0 +1,27 @@
+services:
+  db:
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+  backend:
+    build:
+      target: dev
+    ports:
+      - "${PORT}:${PORT}"
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+        - action: sync
+          path: ./prisma
+          target: /app/prisma
+        - action: rebuild
+          path: package.json
+
+volumes:
+  postgres_data:
+    external: true
+    name: pfa_be_postgres_data
