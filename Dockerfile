@@ -23,7 +23,7 @@ ENV NODE_ENV=development
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-RUN DATABASE_URL="postgresql://postgres:postgres@localhost:5432/pfa_db" npx prisma generate --generator client
+RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" npx prisma generate --generator client
 
 CMD ["npm", "run", "dev"]
 
@@ -34,7 +34,7 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-RUN DATABASE_URL="postgresql://postgres:postgres@localhost:5432/pfa_db" npx prisma generate --generator client
+RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" npx prisma generate --generator client
 
 RUN npm run build
 
@@ -54,4 +54,14 @@ USER node
 
 EXPOSE 5555
 
-CMD ["npm", "start"]
+CMD ["node", "dist/server.js"]
+
+
+# migrator
+FROM base AS migrator
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json prisma.config.ts ./
+COPY prisma ./prisma
+
+CMD ["npx", "prisma", "migrate", "deploy"]

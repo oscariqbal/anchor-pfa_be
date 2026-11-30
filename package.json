@@ -34,6 +34,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "docker:dev": "docker compose --env-file .env.dev -f compose.yml -f compose.dev.yml up --build --watch",
-    "docker:dev:down": "docker compose --env-file .env.dev -f compose.yml -f compose.dev.yml down"
+    "docker:dev:down": "docker compose --env-file .env.dev -f compose.yml -f compose.dev.yml down",
+    "docker:prod": "docker compose --env-file .env.prod -f compose.yml -f compose.prod.yml up --build -d",
+    "docker:prod:down": "docker compose --env-file .env.prod -f compose.yml -f compose.prod.yml down"
   }
 }
