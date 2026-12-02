@@ -22,8 +22,10 @@ services:
         condition: service_healthy
     networks:
       - default
-      - pfa_network
+      - external_network
 
 networks:
-  pfa_network:
+  default:
+  external_network:
+    name: ${EXTERNAL_NETWORK}
     external: true
