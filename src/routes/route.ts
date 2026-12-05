@@ -6,15 +6,25 @@ import { test } from "../test";
 import * as authController from "../features/auth/auth.controller";
 import * as walletController from "../features/wallet/wallet.controller";
 import * as transactionController from "../features/transaction/transaction.controller"
+import rateLimit from "express-rate-limit"
+import { errorResponse } from "../response/response";
 
 const router = Router();
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 menit
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: errorResponse("Too many attempts, please try again later", {}),
+});
+
 
 // ======== PUBLIC =======
 router.get("/test", test);
 
 // auth
-router.post("/auth/register", authController.register);
-router.post("/auth/login", authController.login);
+router.post("/auth/register", authLimiter, authController.register);
+router.post("/auth/login", authLimiter, authController.login);
 
 // ======== PROTECTED =======
 // auth
