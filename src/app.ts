@@ -1,12 +1,12 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-
+import { env } from "./config/env"
 import routes from "./routes/route";
 
 const app = express();
 
-const allowedOrigins = process.env.CORS_ORIGIN?.split(",")
+const allowedOrigins = env.CORS_ORIGIN?.split(",")
   .map((o) => o.trim())
   .filter(Boolean)
 

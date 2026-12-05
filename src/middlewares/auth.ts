@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { env } from "../config/env"
 
 const authMiddleware = (
   req: Request,
@@ -15,7 +16,7 @@ const authMiddleware = (
   }
   
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET || "secret") as { userId: number };
+    const payload = jwt.verify(token, env.JWT_SECRET) as { userId: number };
     req.user = {
       id: payload.userId,
     };

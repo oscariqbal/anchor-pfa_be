@@ -3,6 +3,7 @@ import { prisma } from "../../lib/prisma";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { RegisterType, LoginType } from "./auth.schema";
+import { env } from "../../config/env"
 
 // Register
 export async function register(data: RegisterType) {
@@ -57,7 +58,7 @@ export async function login(data: LoginType) {
     
   const token = jwt.sign(
     { userId: user.id }, 
-    process.env.JWT_SECRET || "secret", 
+    env.JWT_SECRET, 
     { expiresIn: "1h", }
   );
     
