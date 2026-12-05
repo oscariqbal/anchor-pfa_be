@@ -1,12 +1,12 @@
 import { AppError } from "../../errors/app-error"
 import { successResponse, errorResponse } from "../../response/response";
 import { mapZodErrors } from "../../errors/validation-error";
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import { createSchema, paramsSchema, updateSchema } from "./wallet.schema";
 import * as walletService from "./wallet.service"
 
 // Create
-export async function create(req: Request, res: Response) {
+export async function create(req: Request, res: Response, next: NextFunction) {
   const body = createSchema.safeParse(req.body);
 
   if (!body.success) {
@@ -28,14 +28,12 @@ export async function create(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Update
-export async function update(req: Request, res: Response) {
+export async function update(req: Request, res: Response, next: NextFunction) {
   const params = paramsSchema.safeParse(req.params)
   const body = updateSchema.safeParse(req.body);
 
@@ -64,14 +62,12 @@ export async function update(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Delete
-export async function remove(req: Request, res: Response) {
+export async function remove(req: Request, res: Response, next: NextFunction) {
   const params = paramsSchema.safeParse(req.params)
 
   if (!params.success) {
@@ -93,14 +89,12 @@ export async function remove(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Get a wallet
-export async function getWallet(req: Request, res: Response) {
+export async function getWallet(req: Request, res: Response, next: NextFunction) {
   const params = paramsSchema.safeParse(req.params)
 
   if (!params.success) {
@@ -122,14 +116,12 @@ export async function getWallet(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Get wallets
-export async function getWallets(req: Request, res: Response) {
+export async function getWallets(req: Request, res: Response, next: NextFunction) {
   try {
     const response = await walletService.getWallets(req.user.id)
 
@@ -143,8 +135,6 @@ export async function getWallets(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }

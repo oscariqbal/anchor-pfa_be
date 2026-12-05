@@ -1,12 +1,12 @@
 import { AppError } from "../../errors/app-error"
 import { successResponse, errorResponse } from "../../response/response";
 import { mapZodErrors } from "../../errors/validation-error";
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import { createSchema, updateSchema, paramsSchema, querySchema, summarySchema } from "./transaction.schema";
 import * as transactionService from "./transaction.service"
 
 // Create
-export async function create(req: Request, res: Response) {
+export async function create(req: Request, res: Response, next: NextFunction) {
   const body = createSchema.safeParse(req.body);
 
   if (!body.success) {
@@ -28,14 +28,12 @@ export async function create(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Update
-export async function update(req: Request, res: Response) {
+export async function update(req: Request, res: Response, next: NextFunction) {
   const params = paramsSchema.safeParse(req.params)
   const body = updateSchema.safeParse(req.body);
 
@@ -64,14 +62,12 @@ export async function update(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Delete
-export async function remove(req: Request, res: Response) {
+export async function remove(req: Request, res: Response, next: NextFunction) {
   const params = paramsSchema.safeParse(req.params)
 
   if (!params.success) {
@@ -93,14 +89,12 @@ export async function remove(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Get a transaction
-export async function getTransaction(req: Request, res: Response) {
+export async function getTransaction(req: Request, res: Response, next: NextFunction) {
   const params = paramsSchema.safeParse(req.params)
 
   if (!params.success) {
@@ -122,14 +116,12 @@ export async function getTransaction(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Get transactions
-export async function getTransactions(req: Request, res: Response) {
+export async function getTransactions(req: Request, res: Response, next: NextFunction) {
   const query = querySchema.safeParse(req.query)
 
   if (!query.success) {
@@ -151,14 +143,12 @@ export async function getTransactions(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Get summary
-export async function getSummary(req: Request, res: Response) {
+export async function getSummary(req: Request, res: Response, next: NextFunction) {
   const query = summarySchema.safeParse(req.query)
 
   if (!query.success) {
@@ -180,8 +170,6 @@ export async function getSummary(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }

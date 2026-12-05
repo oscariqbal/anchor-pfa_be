@@ -1,10 +1,11 @@
 import { AppError } from "../../errors/app-error"
 import { successResponse, errorResponse } from "../../response/response";
 import { mapZodErrors } from "../../errors/validation-error";
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import { registerSchema, loginSchema } from "./auth.schema";
 import * as authService from "./auth.service"
 import { env } from "../../config/env"
+
 
 const cookieOptions = {
   httpOnly: true,
@@ -13,7 +14,7 @@ const cookieOptions = {
 }
 
 // Register
-export async function register(req: Request, res: Response) {
+export async function register(req: Request, res: Response, next: NextFunction) {
   const body = registerSchema.safeParse(req.body);
 
   if (!body.success) {
@@ -35,14 +36,12 @@ export async function register(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Login
-export async function login(req: Request, res: Response) {
+export async function login(req: Request, res: Response, next: NextFunction) {
   const body = loginSchema.safeParse(req.body);
 
   if (!body.success) {
@@ -70,14 +69,12 @@ export async function login(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Logout
-export async function logout(req: Request, res: Response) {
+export async function logout(req: Request, res: Response, next: NextFunction) {
   try {
     res.clearCookie("token", cookieOptions);
 
@@ -85,14 +82,12 @@ export async function logout(req: Request, res: Response) {
       successResponse("Logout success",)
     )
   } catch (error) {
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
 
 // Get current user
-export async function getCurrentUser(req: Request, res: Response) {
+export async function getCurrentUser(req: Request, res: Response, next: NextFunction) {
   try {
     const response = await authService.getCurrentUser(req.user.id);
 
@@ -106,8 +101,6 @@ export async function getCurrentUser(req: Request, res: Response) {
       )
     }
 
-    return res.status(500).json(
-      errorResponse("Internal server error", {})
-    )
+    return next(error)
   }
 }
