@@ -4,6 +4,13 @@ import { mapZodErrors } from "../../errors/validation-error";
 import { Request, Response } from "express";
 import { registerSchema, loginSchema } from "./auth.schema";
 import * as authService from "./auth.service"
+import { env } from "../../config/env"
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: env.NODE_ENV === "production",
+  sameSite: env.COOKIE_SAME_SITE,
+}
 
 // Register
 export async function register(req: Request, res: Response) {
@@ -49,9 +56,8 @@ export async function login(req: Request, res: Response) {
     const response = await authService.login(body.data);
 
     res.cookie("token", response.token, {
-      httpOnly: true,
-      secure: false, // Set to true in production
-      sameSite: "lax",
+      ...cookieOptions,
+      maxAge: 60*60*1000,
     });
 
     return res.status(200).json(
@@ -73,7 +79,7 @@ export async function login(req: Request, res: Response) {
 // Logout
 export async function logout(req: Request, res: Response) {
   try {
-    res.clearCookie("token");
+    res.clearCookie("token", cookieOptions);
 
     return res.status(200).json(
       successResponse("Logout success",)

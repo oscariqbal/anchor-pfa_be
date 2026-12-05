@@ -18,6 +18,7 @@ services:
       PORT: ${PORT}
       JWT_SECRET: ${JWT_SECRET}
       CORS_ORIGIN: ${CORS_ORIGIN}
+      COOKIE_SAME_SITE: ${COOKIE_SAME_SITE:-lax}
     depends_on:
       db:
         condition: service_healthy
