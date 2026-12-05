@@ -20,10 +20,15 @@ export const querySchema = z.object({
   page: z
     .coerce
     .number("Transaction page must be a number")
+    .int("Transaction page must be an integer")
+    .min(1, "Transaction page must be at least 1")
     .optional(),
   limit: z
     .coerce
     .number("Transaction limit must be a number")
+    .int("Transaction limit must be an integer")
+    .min(1, "Transaction limit must be at least 1")
+    .max(100, "Transaction limit must be at most 100")
     .optional(),
   search: z
     .string("Transaction search must be a string")

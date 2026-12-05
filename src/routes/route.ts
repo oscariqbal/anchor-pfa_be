@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import authMiddleware from "../middlewares/auth";
 
-import { test } from "../test";
+import { health } from "../health";
 import * as authController from "../features/auth/auth.controller";
 import * as walletController from "../features/wallet/wallet.controller";
 import * as transactionController from "../features/transaction/transaction.controller"
@@ -20,7 +20,8 @@ const authLimiter = rateLimit({
 
 
 // ======== PUBLIC =======
-router.get("/test", test);
+// health
+router.get("/health", health);
 
 // auth
 router.post("/auth/register", authLimiter, authController.register);
