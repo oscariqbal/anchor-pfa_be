@@ -568,6 +568,10 @@ export async function getTransactions(userId: number, query?: QueryType) {
           }
         }
       },
+      orderBy: [
+        { datetime: "desc" },
+        { id: "desc" },
+      ],
       skip,
       take: limit
     }),

@@ -6,10 +6,18 @@ import routes from "./routes/route";
 
 const app = express();
 
-app.use(cors({  // caritau lebih lanjut soal masalah cors
-  origin: "http://localhost:3000",  // caritau lebih lanjut soal masalah cors
-  credentials: true,  // caritau lebih lanjut soal masalah cors
-}));  // caritau lebih lanjut soal masalah cors
+const allowedOrigins = process.env.CORS_ORIGIN?.split(",")
+  .map((o) => o.trim())
+  .filter(Boolean)
+
+if (!allowedOrigins?.length) {
+  throw new Error("CORS_ORIGIN is required")
+}
+
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true,
+}));
 app.use(express.json());
 app.use(cookieParser());
 
